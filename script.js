@@ -20,6 +20,9 @@
   const storageKey = 'pintukos-demo-favorites';
   let favorites = new Set();
   let showFavoritesOnly = false;
+  let isVerticalScrolling = false;
+  let verticalScrollTimer = null;
+  const carouselControllers = [];
 
   root.classList.add('js-ready');
 
@@ -27,14 +30,14 @@
     const savedFavorites = JSON.parse(window.localStorage.getItem(storageKey) || '[]');
     if (Array.isArray(savedFavorites)) favorites = new Set(savedFavorites.filter((name) => typeof name === 'string'));
   } catch (_) {
-    // The catalog remains fully usable when local storage is unavailable.
+    // Katalog tetap berjalan normal jika localStorage tidak tersedia.
   }
 
   function saveFavorites() {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify([...favorites]));
     } catch (_) {
-      // Favorites still work for this page session when storage is unavailable.
+      // Favorit tetap berfungsi pada sesi halaman saat ini.
     }
   }
 
@@ -67,6 +70,8 @@
     resultsAnnouncement.textContent = visibleCount === 0
       ? 'Tidak ada kos yang cocok. Coba kata kunci lain atau lihat semua pilihan.'
       : `${visibleCount} ${resultLabel} ditampilkan.`;
+
+    carouselControllers.forEach((ctrl) => ctrl.refresh());
   }
 
   function syncFavoritesFilter() {
@@ -83,7 +88,7 @@
       try {
         window.history.replaceState(null, '', `#${target.id}`);
       } catch (_) {
-        // Scrolling still works in file:// contexts where history updates may be restricted.
+        // Tetap berjalan pada konteks file://.
       }
     }
   }
@@ -114,6 +119,11 @@
 
   window.addEventListener('scroll', () => {
     header.classList.toggle('is-scrolled', window.scrollY > 12);
+    isVerticalScrolling = true;
+    window.clearTimeout(verticalScrollTimer);
+    verticalScrollTimer = window.setTimeout(() => {
+      isVerticalScrolling = false;
+    }, 180);
   }, { passive: true });
 
   searchForm.addEventListener('submit', (event) => {
@@ -203,6 +213,191 @@
     else loginDialog.removeAttribute('open');
   });
 
+  /* Smart Auto-Slide Carousel (Anti-Jump) untuk HP (< 640px) */
+  function initMobileCarousel(carousel) {
+    const id = carousel.dataset.carousel;
+    const dotsContainer = document.querySelector(`[data-dots-for="${id}"]`);
+    if (!dotsContainer) return null;
+
+    let activeIndex = 0;
+    let isInView = false;
+    let isTouching = false;
+    let slideInterval = null;
+    let resumeTimeout = null;
+    let scrollSyncRaf = null;
+
+    function getVisibleItems() {
+      return [...carousel.children].filter((item) => !item.hidden);
+    }
+
+    function getTargetScrollLeft(item) {
+      const rawLeft = item.offsetLeft - (carousel.clientWidth - item.offsetWidth) / 2;
+      const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+      return Math.max(0, Math.min(maxScroll, rawLeft));
+    }
+
+    function updateDotsState() {
+      const dots = [...dotsContainer.children];
+      dots.forEach((dot, idx) => {
+        const isActive = idx === activeIndex;
+        dot.classList.toggle('is-active', isActive);
+        dot.setAttribute('aria-current', isActive ? 'true' : 'false');
+      });
+    }
+
+    function syncActiveFromScroll() {
+      const items = getVisibleItems();
+      if (items.length === 0) return;
+
+      const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
+      let closestIndex = 0;
+      let minDistance = Infinity;
+
+      items.forEach((item, idx) => {
+        const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+        const distance = Math.abs(itemCenter - viewportCenter);
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestIndex = idx;
+        }
+      });
+
+      if (closestIndex !== activeIndex) {
+        activeIndex = closestIndex;
+        updateDotsState();
+      }
+    }
+
+    function goToSlide(index, smooth = true) {
+      const items = getVisibleItems();
+      if (items.length === 0) return;
+
+      activeIndex = ((index % items.length) + items.length) % items.length;
+      const targetScrollLeft = getTargetScrollLeft(items[activeIndex]);
+      carousel.scrollTo({
+        left: targetScrollLeft,
+        behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto'
+      });
+      updateDotsState();
+    }
+
+    function stopAutoSlide() {
+      if (slideInterval) {
+        window.clearInterval(slideInterval);
+        slideInterval = null;
+      }
+    }
+
+    function startAutoSlide() {
+      stopAutoSlide();
+      if (reducedMotion.matches || window.innerWidth >= 640 || !isInView || isTouching) return;
+
+      const items = getVisibleItems();
+      if (items.length <= 1) return;
+
+      slideInterval = window.setInterval(() => {
+        if (window.innerWidth >= 640 || !isInView || isTouching || isVerticalScrolling || document.hidden) return;
+        const currentItems = getVisibleItems();
+        if (currentItems.length <= 1) return;
+        goToSlide((activeIndex + 1) % currentItems.length, true);
+      }, 3500);
+    }
+
+    function handleTouchStart() {
+      isTouching = true;
+      stopAutoSlide();
+      if (resumeTimeout) {
+        window.clearTimeout(resumeTimeout);
+        resumeTimeout = null;
+      }
+    }
+
+    function handleTouchEnd() {
+      if (!isTouching) return;
+      isTouching = false;
+      if (resumeTimeout) window.clearTimeout(resumeTimeout);
+      resumeTimeout = window.setTimeout(() => {
+        startAutoSlide();
+      }, 4000);
+    }
+
+    function buildDots() {
+      const items = getVisibleItems();
+      dotsContainer.replaceChildren();
+      dotsContainer.hidden = items.length <= 1;
+
+      items.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('aria-label', `Slide ${idx + 1} dari ${items.length}`);
+        dot.addEventListener('click', () => {
+          handleTouchStart();
+          goToSlide(idx, true);
+          handleTouchEnd();
+        });
+        dotsContainer.appendChild(dot);
+      });
+
+      if (activeIndex >= items.length) activeIndex = 0;
+      updateDotsState();
+    }
+
+    function refresh() {
+      buildDots();
+      if (window.innerWidth < 640) {
+        carousel.scrollTo({ left: 0, behavior: 'auto' });
+        activeIndex = 0;
+        updateDotsState();
+        startAutoSlide();
+      } else {
+        stopAutoSlide();
+      }
+    }
+
+    carousel.addEventListener('scroll', () => {
+      if (window.innerWidth >= 640) return;
+      if (scrollSyncRaf) window.cancelAnimationFrame(scrollSyncRaf);
+      scrollSyncRaf = window.requestAnimationFrame(syncActiveFromScroll);
+    }, { passive: true });
+
+    carousel.addEventListener('touchstart', handleTouchStart, { passive: true });
+    carousel.addEventListener('pointerdown', handleTouchStart, { passive: true });
+    carousel.addEventListener('touchend', handleTouchEnd, { passive: true });
+    carousel.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    carousel.addEventListener('pointerup', handleTouchEnd, { passive: true });
+    carousel.addEventListener('pointercancel', handleTouchEnd, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          isInView = entry.isIntersecting && entry.intersectionRatio >= 0.6;
+          if (isInView) startAutoSlide();
+          else stopAutoSlide();
+        });
+      }, { threshold: 0.6 });
+      visibilityObserver.observe(carousel);
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 640) stopAutoSlide();
+      else startAutoSlide();
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAutoSlide();
+      else startAutoSlide();
+    });
+
+    buildDots();
+    return { refresh };
+  }
+
+  document.querySelectorAll('.mobile-carousel').forEach((carousel) => {
+    const controller = initMobileCarousel(carousel);
+    if (controller) carouselControllers.push(controller);
+  });
+
   const hero = document.querySelector('.hero');
   hero.classList.add('is-visible');
   const revealItems = document.querySelectorAll('.reveal:not(.hero)');
@@ -216,7 +411,7 @@
           currentObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 800px 0px 800px' });
+    }, { threshold: 0.12 });
     revealItems.forEach((item) => observer.observe(item));
   }
 
