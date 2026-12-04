@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Detail Kos PintuKos — Lihat fasilitas lengkap, ajukan sewa, dan hubungi pemilik kos.">
+  <title>Detail Kos — PintuKos</title>
+  <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="detail.css">
+  <script src="detail.js" defer></script>
+</head>
+<body class="dashboard-body">
+  <header class="site-header is-scrolled">
+    <div class="nav-shell">
+      <a class="brand" href="index.html" aria-label="PintuKos, kembali ke beranda">
+        <img src="assets/Logo PintuKos.png" alt="Logo PintuKos" width="172" height="52">
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="detail-nav" aria-label="Buka menu navigasi">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="detail-nav" aria-label="Menu Navigasi">
+        <a class="dash-nav-link is-active" href="dashboard.html">Cari Kos</a>
+        <a class="dash-nav-link" href="dashboard.html?tab=wishlist">Wishlist <span class="nav-badge" id="nav-wishlist-count">0</span></a>
+        <a class="dash-nav-link" href="dashboard.html?tab=bookings">Booking &amp; Tagihan <span class="nav-badge" id="nav-booking-count">0</span></a>
+        <a class="dash-nav-link" href="dashboard.html?tab=chat">Chat <span class="nav-badge" id="nav-chat-count">2</span></a>
+        <div class="nav-auth" id="detail-auth-area">
+          <button class="nav-auth-button nav-auth-owner" type="button" id="detail-open-login">Masuk / Daftar</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="detail-main section-wrap">
+    <div class="detail-breadcrumb">
+      <a class="back-link" href="dashboard.html">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M12.5 15.5 7 10l5.5-5.5"></path>
+        </svg>
+        <span>Kembali ke Daftar Kos</span>
+      </a>
+    </div>
+
+    <div class="detail-layout">
+      <!-- KOLOM KIRI: INFORMASI LENGKAP KOS -->
+      <div class="detail-left">
+        <article class="detail-hero-card">
+          <div class="detail-photo-wrap">
+            <img id="detail-image" src="assets/room-sora.jpg" alt="Foto kamar kos">
+            <span class="photo-tag" id="detail-type-badge">Campur</span>
+            <button class="detail-fav-btn" type="button" id="detail-fav-btn" aria-pressed="false">
+              <span id="detail-fav-icon" aria-hidden="true">♡</span>
+              <span id="detail-fav-label">Simpan Kos</span>
+            </button>
+          </div>
+
+          <div class="detail-header-body">
+            <div class="detail-title-row">
+              <div>
+                <p class="eyebrow" id="detail-rooms-badge">Sisa 2 kamar tersedia</p>
+                <h1 class="detail-title" id="detail-name">Kost Sora</h1>
+                <p class="detail-location" id="detail-location">Kemang, Jakarta Selatan</p>
+              </div>
+              <div class="detail-rating-pill">
+                <span aria-hidden="true">★</span>
+                <strong id="detail-rating">4.9</strong>
+                <small>(Terverifikasi)</small>
+              </div>
+            </div>
+
+            <div class="detail-owner-strip">
+              <div class="owner-avatar" id="detail-owner-initial">R</div>
+              <div class="owner-meta">
+                <strong id="detail-owner-name">Ibu Ratna</strong>
+                <span>Pemilik Kos • Rata-rata membalas kurang dari 10 menit</span>
+              </div>
+              <button class="button button-outline jump-chat-btn js-chat-owner-btn" type="button">Chat Pemilik</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Deskripsi & Spesifikasi -->
+        <section class="detail-card-section" aria-labelledby="desc-heading">
+          <h2 id="desc-heading">Tentang Kos Ini</h2>
+          <p class="detail-desc-text" id="detail-description"></p>
+          <div class="detail-specs-grid" id="detail-specs-grid"></div>
+        </section>
+
+        <!-- Fasilitas Lengkap -->
+        <section class="detail-card-section" aria-labelledby="facility-heading">
+          <h2 id="facility-heading">Fasilitas Kamar &amp; Umum</h2>
+          <ul class="detail-amenities-grid" id="detail-amenities"></ul>
+        </section>
+
+        <!-- Peraturan Kos -->
+        <section class="detail-card-section" aria-labelledby="rules-heading">
+          <h2 id="rules-heading">Peraturan &amp; Ketentuan Kos</h2>
+          <ul class="detail-rules-list" id="detail-rules"></ul>
+        </section>
+      </div>
+
+      <!-- KOLOM KANAN: FORM PENGAJUAN SEWA -->
+      <aside class="detail-sidebar" aria-label="Pengajuan sewa kos">
+        <div class="booking-box">
+          <div class="booking-price-head">
+            <div>
+              <span class="booking-price-label">Harga Sewa</span>
+              <p class="booking-monthly-price"><strong id="sidebar-monthly-price">Rp1.850.000</strong><span> / bulan</span></p>
+            </div>
+            <span class="status-pill status-paid" id="sidebar-room-pill">Tersedia</span>
+          </div>
+
+          <form class="booking-sidebar-form" id="detail-booking-form">
+            <div class="filter-group">
+              <label class="filter-group-label" for="detail-start-date">Tanggal Mulai Kos</label>
+              <input class="detail-date-input" id="detail-start-date" type="date" required>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-group-label" id="duration-lbl">Durasi Sewa</span>
+              <div class="custom-select" id="duration-custom-select">
+                <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="duration-lbl">
+                  <span class="custom-select-label" id="duration-selected-label">1 Bulan</span>
+                  <svg class="custom-select-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M5.5 7.75 10 12.25l4.5-4.5"></path>
+                  </svg>
+                </button>
+                <ul class="custom-select-menu" role="listbox" aria-labelledby="duration-lbl">
+                  <li class="custom-select-option is-selected" role="option" aria-selected="true" data-value="1">1 Bulan</li>
+                  <li class="custom-select-option" role="option" aria-selected="false" data-value="3">3 Bulan</li>
+                  <li class="custom-select-option" role="option" aria-selected="false" data-value="6">6 Bulan</li>
+                  <li class="custom-select-option" role="option" aria-selected="false" data-value="12">12 Bulan</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="booking-cost-summary">
+              <div class="cost-row">
+                <span id="cost-formula-text">Rp1.850.000 × 1 bulan</span>
+                <span id="cost-subtotal-text">Rp1.850.000</span>
+              </div>
+              <div class="cost-row">
+                <span>Biaya layanan PintuKos</span>
+                <span class="free-badge">Gratis</span>
+              </div>
+              <div class="cost-row cost-total">
+                <strong>Total Pembayaran</strong>
+                <strong id="cost-total-text">Rp1.850.000</strong>
+              </div>
+            </div>
+
+            <button class="button button-primary booking-submit-btn" type="submit">Ajukan Sewa Sekarang</button>
+            <button class="button button-outline booking-chat-btn js-chat-owner-btn" type="button">Tanya Pemilik Dulu</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- MODAL LOGIN / DAFTAR PENCARI KOS -->
+  <dialog class="login-dialog" id="detail-login-dialog" aria-labelledby="detail-login-title">
+    <button class="dialog-close login-dialog-close" type="button" aria-label="Tutup pop-up akun">×</button>
+
+    <div class="login-header">
+      <p class="eyebrow">Akun Pencari Kos</p>
+      <h2 id="detail-login-title">Masuk ke Akunmu</h2>
+      <p class="login-dialog-copy" id="detail-login-subtitle">Masukkan email dan kata sandi untuk melanjutkan pengajuan sewa atau mengirim chat.</p>
+    </div>
+
+    <form class="login-form" id="detail-auth-form">
+      <input type="hidden" id="detail-auth-mode" value="login">
+
+      <div class="login-field" id="detail-register-name-field" hidden>
+        <label for="detail-register-name">Nama Lengkap</label>
+        <input id="detail-register-name" type="text" placeholder="Masukkan nama lengkap" autocomplete="name">
+      </div>
+
+      <div class="login-field">
+        <label for="detail-auth-email">Email</label>
+        <input id="detail-auth-email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+      </div>
+
+      <div class="login-field">
+        <div class="login-label-row">
+          <label for="detail-auth-password">Kata Sandi</label>
+        </div>
+        <div class="password-wrap">
+          <input id="detail-auth-password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+          <button class="password-toggle" id="detail-toggle-password" type="button" aria-pressed="false">Lihat</button>
+        </div>
+      </div>
+
+      <button class="button button-primary login-submit" id="detail-auth-submit" type="submit">Masuk Sekarang</button>
+    </form>
+
+    <p class="login-footer-text" id="detail-auth-switch">
+      Belum punya akun? <button class="login-inline-link" type="button" id="detail-auth-toggle-btn">Daftar sekarang</button>
+    </p>
+  </dialog>
+</body>
+</html>

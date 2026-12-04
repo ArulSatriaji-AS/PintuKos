@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Temukan kos nyaman yang sesuai kebutuhan dan ceritamu bersama PintuKos.">
-  <title>PintuKos — Temukan Kos Nyaman, Mulai Cerita Barumu</title>
+  <meta name="description" content="Cari kos nyaman sesuai lokasi, fasilitas, dan anggaranmu di PintuKos.">
+  <title>PintuKos — Cari Kos Nyaman Tanpa Ribet</title>
   <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
@@ -13,7 +13,7 @@
 <body>
   <header class="site-header">
     <div class="nav-shell">
-      <a class="brand" href="#top" aria-label="PintuKos, kembali ke halaman utama">
+      <a class="brand" href="#top" aria-label="PintuKos, kembali ke atas">
         <img src="assets/Logo PintuKos.png" alt="Logo PintuKos" width="172" height="52">
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Buka menu navigasi">
@@ -21,9 +21,9 @@
       </button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Navigasi utama">
         <a href="#top">Home</a>
-        <a href="#rekomendasi">Rekomendasi Kos</a>
-        <a href="#tips">Tips Cari Kos</a>
+        <a href="dashboard.html">Beranda Kos</a>
         <a href="#keunggulan">Keunggulan</a>
+        <a href="#tips">Tips Cari Kos</a>
         <div class="nav-auth">
           <button class="nav-auth-button" type="button" data-login-role="Pencari Kos">Login Pencari Kos</button>
           <button class="nav-auth-button nav-auth-owner" type="button" data-login-role="Pemilik Kos">Login Pemilik Kos</button>
@@ -35,149 +35,158 @@
   <main>
     <section class="hero section-wrap reveal" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> Tempat baru, cerita baru</p>
-        <h1 id="hero-title">Temukan Kos Nyaman,<br><span>Mulai Cerita Barumu.</span></h1>
-        <p class="hero-description">Ruang yang pas bikin hari-hari terasa lebih mudah. Temukan pilihan kos yang dekat dengan hal-hal penting dalam hidupmu.</p>
-        <form class="search-form" id="search-form" role="search">
-          <label class="sr-only" for="kos-search">Cari nama kos, lokasi, atau daerah</label>
-          <span class="search-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
-          </span>
-          <input id="kos-search" name="q" type="search" placeholder="Cari nama kos, lokasi, atau daerah..." autocomplete="off">
-          <button class="button button-primary search-submit" type="submit">Cari kos <span aria-hidden="true">→</span></button>
-        </form>
-        <div class="hero-footnote"><span class="sparkle" aria-hidden="true">✦</span> Mulai dari lokasi, temukan tempat yang terasa seperti rumah.</div>
+        <p class="eyebrow">PintuKos Indonesia</p>
+        <h1 id="hero-title">Cari Kos Nyaman,<br><span>Tanpa Ribet.</span></h1>
+        <p class="hero-description">Bandingkan lokasi, harga, dan fasilitas kos secara transparan. Simpan pilihanmu di beranda, lalu login saat sudah siap mengajukan sewa.</p>
+        <div class="hero-actions">
+          <a class="button button-primary hero-cta-btn" href="dashboard.html">Masuk</a>
+          <button class="button button-outline hero-secondary-btn" type="button" data-login-role="Pemilik Kos">Daftarkan Kosmu</button>
+        </div>
+        <p class="hero-footnote">Gratis menjelajahi daftar kos tanpa perlu login terlebih dahulu.</p>
       </div>
       <div class="hero-visual">
         <div class="hero-image-frame">
-          <img class="hero-image" src="assets/room-teduh.jpg" alt="Kamar nyaman dengan cahaya alami dan interior bernuansa hangat" fetchpriority="high">
-          <div class="image-caption"><span class="caption-mark" aria-hidden="true">⌂</span><span><strong>Ruang untuk jadi dirimu</strong><small>Mulai dari tempat yang nyaman</small></span></div>
+          <img class="hero-image" src="assets/room-teduh.jpg" alt="Kamar kos dengan cahaya alami dan meja belajar" fetchpriority="high">
+          <div class="image-caption">
+            <span><strong>Kamar siap huni</strong><small>Sesuai kebutuhan dan anggaranmu</small></span>
+          </div>
         </div>
-        <div class="hero-sticker" aria-label="Pilihan tempat ternyaman"><span aria-hidden="true">✳</span><small>Pilihan<br>ternyaman</small></div>
-        <span class="hero-scribble" aria-hidden="true">your place, your pace</span>
       </div>
     </section>
 
-    <section class="trust-strip section-wrap" aria-label="Keunggulan pencarian PintuKos">
-      <p class="trust-intro">Cari kos tanpa<br>berputar-putar.</p>
-      <div class="trust-item reveal"><span class="trust-icon" aria-hidden="true">⌖</span><span><strong>Lokasi pilihan</strong><small>Dekat yang kamu butuhkan</small></span></div>
-      <div class="trust-item reveal"><span class="trust-icon" aria-hidden="true">♡</span><span><strong>Simpan favorit</strong><small>Bandingkan dengan santai</small></span></div>
-      <div class="trust-item reveal"><span class="trust-icon" aria-hidden="true">✦</span><span><strong>Mulai lebih mudah</strong><small>Pilihan untuk ceritamu</small></span></div>
+    <section class="trust-strip section-wrap" aria-label="Alur pencarian PintuKos">
+      <p class="trust-intro">Mulai cari kos<br>lebih praktis.</p>
+      <div class="trust-item reveal">
+        <span class="trust-step">01</span>
+        <span><strong>Lihat langsung</strong><small>Buka beranda tanpa akun</small></span>
+      </div>
+      <div class="trust-item reveal">
+        <span class="trust-step">02</span>
+        <span><strong>Simpan wishlist</strong><small>Bandingkan harga & fasilitas</small></span>
+      </div>
+      <div class="trust-item reveal">
+        <span class="trust-step">03</span>
+        <span><strong>Ajukan sewa</strong><small>Login saat sudah cocok</small></span>
+      </div>
     </section>
 
     <section class="listing-section section-pad" id="rekomendasi" aria-labelledby="listing-title">
       <div class="section-wrap">
         <div class="section-heading reveal">
           <div>
-            <p class="eyebrow">Ruang yang bisa jadi milikmu</p>
-            <h2 id="listing-title">Temukan tempat<br>yang <span>terasa pas.</span></h2>
+            <p class="eyebrow">Pilihan Populer</p>
+            <h2 id="listing-title">Rekomendasi kos<br><span>siap huni.</span></h2>
           </div>
-          <p class="section-intro">Setiap tempat punya cerita. Lihat pilihan contoh kos di beberapa sudut kota, lalu temukan yang paling cocok untukmu.</p>
+          <p class="section-intro">Lihat ringkasan kos di bawah atau buka beranda untuk menggunakan filter lengkap dan chat pemilik.</p>
         </div>
         <div class="catalog-toolbar">
           <button class="filter-toggle" id="favorites-filter" type="button" aria-pressed="false">
             <span aria-hidden="true">♡</span> <span id="favorites-filter-label">Tampilkan favorit</span> <span class="favorite-count" id="favorite-count">0</span>
           </button>
+          <a class="button button-outline toolbar-link" href="dashboard.html">Buka Semua & Filter</a>
         </div>
         <p class="sr-only" id="results-announcement" aria-live="polite" aria-atomic="true"></p>
         <div class="listing-grid mobile-carousel" id="listing-grid" data-carousel="rekomendasi">
-          <article class="listing-card reveal" data-name="Kost Sora" data-location="Kemang Jakarta Selatan" data-price="1850000" data-rating="4.9" data-room="Kamar terang dengan furnitur kayu, area belajar, dan suasana tenang. Cocok untuk memulai rutinitas baru." data-amenities="Wi-Fi|Kamar mandi dalam|Meja belajar|Lemari">
+          <article class="listing-card reveal" data-id="kost-sora" data-name="Kost Sora" data-location="Kemang, Jakarta Selatan" data-price="1850000" data-rating="4.9" data-room="Kamar terang dengan furnitur kayu, area belajar, dan lingkungan tenang." data-amenities="Wi-Fi|Kamar mandi dalam|Meja belajar|Lemari">
             <div class="listing-photo">
-              <img src="assets/room-sora.jpg" alt="Kamar kos bernuansa kayu dengan tempat tidur dan cahaya hangat" loading="lazy">
-              <span class="photo-tag">Pilihan hangat</span>
+              <img src="assets/room-sora.jpg" alt="Kamar Kost Sora" loading="lazy">
+              <span class="photo-tag">Campur</span>
               <button class="favorite-button" type="button" aria-pressed="false" aria-label="Simpan Kost Sora ke favorit"><span aria-hidden="true">♡</span></button>
             </div>
             <div class="listing-info">
-              <div class="listing-title-row"><div><h3>Kost Sora</h3><p class="listing-location"><span aria-hidden="true">⌖</span> Kemang, Jakarta Selatan</p></div><span class="rating"><span aria-hidden="true">★</span> 4.9</span></div>
+              <div class="listing-title-row"><div><h3>Kost Sora</h3><p class="listing-location">Kemang, Jakarta Selatan</p></div><span class="rating"><span aria-hidden="true">★</span> 4.9</span></div>
               <div class="amenities"><span>Wi-Fi</span><span>Kamar mandi dalam</span><span>Meja belajar</span></div>
-              <div class="listing-bottom"><p><strong>Rp1,85 jt</strong><span> / bulan</span></p><button class="detail-button" type="button" aria-label="Lihat detail Kost Sora">Lihat detail <span aria-hidden="true">↗</span></button></div>
+              <div class="listing-bottom"><p><strong>Rp1,85 jt</strong><span> / bulan</span></p><button class="detail-button" type="button">Lihat detail</button></div>
             </div>
           </article>
-          <article class="listing-card reveal" data-name="Ruang Rindu" data-location="Sewon Yogyakarta" data-price="1250000" data-rating="4.8" data-room="Ruang sederhana dengan suasana homey dan area bersama yang nyaman untuk beristirahat setelah hari yang panjang." data-amenities="Wi-Fi|Dapur bersama|Area santai|Parkir motor">
+
+          <article class="listing-card reveal" data-id="ruang-rindu" data-name="Ruang Rindu" data-location="Sewon, Yogyakarta" data-price="1250000" data-rating="4.8" data-room="Kamar minimalis dekat kampus dengan dapur bersama dan parkir motor." data-amenities="Wi-Fi|Dapur bersama|Area santai|Parkir motor">
             <div class="listing-photo">
-              <img src="assets/room-rindu.jpg" alt="Interior kamar minimalis dengan dekorasi netral" loading="lazy">
-              <span class="photo-tag">Suasana homey</span>
+              <img src="assets/room-rindu.jpg" alt="Kamar Ruang Rindu" loading="lazy">
+              <span class="photo-tag">Putri</span>
               <button class="favorite-button" type="button" aria-pressed="false" aria-label="Simpan Ruang Rindu ke favorit"><span aria-hidden="true">♡</span></button>
             </div>
             <div class="listing-info">
-              <div class="listing-title-row"><div><h3>Ruang Rindu</h3><p class="listing-location"><span aria-hidden="true">⌖</span> Sewon, Yogyakarta</p></div><span class="rating"><span aria-hidden="true">★</span> 4.8</span></div>
-              <div class="amenities"><span>Wi-Fi</span><span>Dapur bersama</span><span>Area santai</span></div>
-              <div class="listing-bottom"><p><strong>Rp1,25 jt</strong><span> / bulan</span></p><button class="detail-button" type="button" aria-label="Lihat detail Ruang Rindu">Lihat detail <span aria-hidden="true">↗</span></button></div>
+              <div class="listing-title-row"><div><h3>Ruang Rindu</h3><p class="listing-location">Sewon, Yogyakarta</p></div><span class="rating"><span aria-hidden="true">★</span> 4.8</span></div>
+              <div class="amenities"><span>Wi-Fi</span><span>Dapur bersama</span><span>Parkir motor</span></div>
+              <div class="listing-bottom"><p><strong>Rp1,25 jt</strong><span> / bulan</span></p><button class="detail-button" type="button">Lihat detail</button></div>
             </div>
           </article>
-          <article class="listing-card reveal" data-name="Paviliun Pagi" data-location="Cikutra Bandung" data-price="1600000" data-rating="4.9" data-room="Kamar lapang dengan warna lembut, meja kerja, dan jendela besar untuk menemani pagi yang produktif." data-amenities="Wi-Fi|Kamar mandi dalam|Meja kerja|Jendela besar">
+
+          <article class="listing-card reveal" data-id="paviliun-pagi" data-name="Paviliun Pagi" data-location="Cikutra, Bandung" data-price="1600000" data-rating="4.9" data-room="Kamar luas dengan meja kerja, kamar mandi dalam, dan pencahayaan alami." data-amenities="Wi-Fi|Kamar mandi dalam|Meja kerja|Jendela besar">
             <div class="listing-photo">
-              <img src="assets/room-pagi.jpg" alt="Kamar bergaya modern dengan warna terang dan furnitur simpel" loading="lazy">
-              <span class="photo-tag">Cahaya alami</span>
+              <img src="assets/room-pagi.jpg" alt="Kamar Paviliun Pagi" loading="lazy">
+              <span class="photo-tag">Campur</span>
               <button class="favorite-button" type="button" aria-pressed="false" aria-label="Simpan Paviliun Pagi ke favorit"><span aria-hidden="true">♡</span></button>
             </div>
             <div class="listing-info">
-              <div class="listing-title-row"><div><h3>Paviliun Pagi</h3><p class="listing-location"><span aria-hidden="true">⌖</span> Cikutra, Bandung</p></div><span class="rating"><span aria-hidden="true">★</span> 4.9</span></div>
+              <div class="listing-title-row"><div><h3>Paviliun Pagi</h3><p class="listing-location">Cikutra, Bandung</p></div><span class="rating"><span aria-hidden="true">★</span> 4.9</span></div>
               <div class="amenities"><span>Wi-Fi</span><span>Kamar mandi dalam</span><span>Meja kerja</span></div>
-              <div class="listing-bottom"><p><strong>Rp1,6 jt</strong><span> / bulan</span></p><button class="detail-button" type="button" aria-label="Lihat detail Paviliun Pagi">Lihat detail <span aria-hidden="true">↗</span></button></div>
+              <div class="listing-bottom"><p><strong>Rp1,6 jt</strong><span> / bulan</span></p><button class="detail-button" type="button">Lihat detail</button></div>
             </div>
           </article>
-          <article class="listing-card reveal" data-name="Kost Senandika" data-location="Sukolilo Surabaya" data-price="1400000" data-rating="4.7" data-room="Tempat istirahat yang praktis dengan kamar rapi, akses area bersama, dan ruang untuk menyusun hari esok." data-amenities="Wi-Fi|Dapur bersama|Lemari|Parkir motor">
+
+          <article class="listing-card reveal" data-id="kost-senandika" data-name="Kost Senandika" data-location="Sukolilo, Surabaya" data-price="1400000" data-rating="4.7" data-room="Kamar rapi dekat area kampus dengan akses dapur bersama dan parkir aman." data-amenities="Wi-Fi|Dapur bersama|Lemari|Parkir motor">
             <div class="listing-photo">
-              <img src="assets/room-senandika.jpg" alt="Interior kamar kos yang rapi dengan suasana menenangkan" loading="lazy">
-              <span class="photo-tag">Nyaman &amp; praktis</span>
+              <img src="assets/room-senandika.jpg" alt="Kamar Kost Senandika" loading="lazy">
+              <span class="photo-tag">Putra</span>
               <button class="favorite-button" type="button" aria-pressed="false" aria-label="Simpan Kost Senandika ke favorit"><span aria-hidden="true">♡</span></button>
             </div>
             <div class="listing-info">
-              <div class="listing-title-row"><div><h3>Kost Senandika</h3><p class="listing-location"><span aria-hidden="true">⌖</span> Sukolilo, Surabaya</p></div><span class="rating"><span aria-hidden="true">★</span> 4.7</span></div>
+              <div class="listing-title-row"><div><h3>Kost Senandika</h3><p class="listing-location">Sukolilo, Surabaya</p></div><span class="rating"><span aria-hidden="true">★</span> 4.7</span></div>
               <div class="amenities"><span>Wi-Fi</span><span>Dapur bersama</span><span>Lemari</span></div>
-              <div class="listing-bottom"><p><strong>Rp1,4 jt</strong><span> / bulan</span></p><button class="detail-button" type="button" aria-label="Lihat detail Kost Senandika">Lihat detail <span aria-hidden="true">↗</span></button></div>
+              <div class="listing-bottom"><p><strong>Rp1,4 jt</strong><span> / bulan</span></p><button class="detail-button" type="button">Lihat detail</button></div>
             </div>
           </article>
-          <article class="listing-card reveal" data-name="Paviliun Teduh" data-location="Tembalang Semarang" data-price="1100000" data-rating="4.8" data-room="Kamar mungil yang dirancang ringkas, lengkap dengan ruang untuk belajar dan beristirahat dengan tenang." data-amenities="Wi-Fi|Meja belajar|Area bersama|Parkir motor">
+
+          <article class="listing-card reveal" data-id="paviliun-teduh" data-name="Paviliun Teduh" data-location="Tembalang, Semarang" data-price="1100000" data-rating="4.8" data-room="Kamar ringkas dengan meja belajar dan area bersama yang tenang." data-amenities="Wi-Fi|Meja belajar|Area bersama|Parkir motor">
             <div class="listing-photo">
-              <img src="assets/room-teduh.jpg" alt="Kamar dengan dekorasi minimalis dan palet warna hangat" loading="lazy">
-              <span class="photo-tag">Tempat bertumbuh</span>
+              <img src="assets/room-teduh.jpg" alt="Kamar Paviliun Teduh" loading="lazy">
+              <span class="photo-tag">Putri</span>
               <button class="favorite-button" type="button" aria-pressed="false" aria-label="Simpan Paviliun Teduh ke favorit"><span aria-hidden="true">♡</span></button>
             </div>
             <div class="listing-info">
-              <div class="listing-title-row"><div><h3>Paviliun Teduh</h3><p class="listing-location"><span aria-hidden="true">⌖</span> Tembalang, Semarang</p></div><span class="rating"><span aria-hidden="true">★</span> 4.8</span></div>
-              <div class="amenities"><span>Wi-Fi</span><span>Meja belajar</span><span>Area bersama</span></div>
-              <div class="listing-bottom"><p><strong>Rp1,1 jt</strong><span> / bulan</span></p><button class="detail-button" type="button" aria-label="Lihat detail Paviliun Teduh">Lihat detail <span aria-hidden="true">↗</span></button></div>
+              <div class="listing-title-row"><div><h3>Paviliun Teduh</h3><p class="listing-location">Tembalang, Semarang</p></div><span class="rating"><span aria-hidden="true">★</span> 4.8</span></div>
+              <div class="amenities"><span>Wi-Fi</span><span>Meja belajar</span><span>Parkir motor</span></div>
+              <div class="listing-bottom"><p><strong>Rp1,1 jt</strong><span> / bulan</span></p><button class="detail-button" type="button">Lihat detail</button></div>
             </div>
           </article>
-          <article class="listing-card reveal" data-name="Kost Aksara" data-location="Depok Sleman Yogyakarta" data-price="1350000" data-rating="4.9" data-room="Kamar bersih dengan fasilitas esensial dan suasana bersahaja, cocok untuk menemani aktivitas sehari-hari." data-amenities="Wi-Fi|Kamar mandi dalam|Lemari|Parkir motor">
+
+          <article class="listing-card reveal" data-id="kost-aksara" data-name="Kost Aksara" data-location="Depok, Sleman" data-price="1350000" data-rating="4.9" data-room="Kamar bersih dengan kamar mandi dalam dan akses mudah ke jalan utama." data-amenities="Wi-Fi|Kamar mandi dalam|Lemari|Parkir motor">
             <div class="listing-photo">
-              <img src="assets/room-aksara.jpg" alt="Kamar sederhana yang rapi dengan tempat tidur dan furnitur kayu" loading="lazy">
-              <span class="photo-tag">Pilihan praktis</span>
+              <img src="assets/room-aksara.jpg" alt="Kamar Kost Aksara" loading="lazy">
+              <span class="photo-tag">Putra</span>
               <button class="favorite-button" type="button" aria-pressed="false" aria-label="Simpan Kost Aksara ke favorit"><span aria-hidden="true">♡</span></button>
             </div>
             <div class="listing-info">
-              <div class="listing-title-row"><div><h3>Kost Aksara</h3><p class="listing-location"><span aria-hidden="true">⌖</span> Depok, Sleman</p></div><span class="rating"><span aria-hidden="true">★</span> 4.9</span></div>
+              <div class="listing-title-row"><div><h3>Kost Aksara</h3><p class="listing-location">Depok, Sleman</p></div><span class="rating"><span aria-hidden="true">★</span> 4.9</span></div>
               <div class="amenities"><span>Wi-Fi</span><span>Kamar mandi dalam</span><span>Lemari</span></div>
-              <div class="listing-bottom"><p><strong>Rp1,35 jt</strong><span> / bulan</span></p><button class="detail-button" type="button" aria-label="Lihat detail Kost Aksara">Lihat detail <span aria-hidden="true">↗</span></button></div>
+              <div class="listing-bottom"><p><strong>Rp1,35 jt</strong><span> / bulan</span></p><button class="detail-button" type="button">Lihat detail</button></div>
             </div>
           </article>
         </div>
         <div class="carousel-dots" data-dots-for="rekomendasi" aria-label="Navigasi rekomendasi kos"></div>
         <div class="empty-state" id="empty-state" hidden>
-          <span aria-hidden="true">⌕</span>
-          <h3>Belum ada yang cocok.</h3>
-          <p>Coba kata kunci atau lokasi lain untuk melihat pilihan yang tersedia di katalog contoh ini.</p>
-          <button class="button button-outline" id="reset-search" type="button">Lihat semua pilihan</button>
+          <h3>Belum ada kos favorit.</h3>
+          <p>Klik ikon hati pada kartu kos untuk menyimpan pilihan yang kamu suka.</p>
+          <button class="button button-outline" id="show-all-kos" type="button">Lihat semua kos</button>
         </div>
-        <p class="catalog-disclaimer">Contoh katalog untuk demo tampilan. Harga, ketersediaan, rating, dan detail bukan penawaran kos terverifikasi.</p>
       </div>
     </section>
 
     <section class="advantages-section section-pad" id="keunggulan" aria-labelledby="advantages-title">
       <div class="section-wrap">
         <div class="section-heading reveal">
-          <div><p class="eyebrow">Alasan memilih PintuKos</p><h2 id="advantages-title">Keunggulan<br><span>PintuKos.</span></h2></div>
-          <p class="section-intro">Informasi yang tertata membantu pencari dan pemilik kos memulai langkah dengan lebih mudah.</p>
+          <div><p class="eyebrow">Kenapa PintuKos</p><h2 id="advantages-title">Keunggulan<br><span>PintuKos.</span></h2></div>
+          <p class="section-intro">Semua informasi utama disusun ringkas agar keputusanmu lebih cepat.</p>
         </div>
         <div class="advantages-grid mobile-carousel" data-carousel="keunggulan">
-          <article class="advantage-card reveal"><span class="advantage-icon" aria-hidden="true">⌕</span><h3>Pencarian lebih mudah</h3><p>Temukan pilihan berdasarkan nama, lokasi, atau daerah yang kamu cari.</p></article>
-          <article class="advantage-card reveal"><span class="advantage-icon" aria-hidden="true">▤</span><h3>Informasi lebih lengkap</h3><p>Lihat lokasi, harga, fasilitas, dan gambaran kamar dalam satu tempat.</p></article>
-          <article class="advantage-card reveal"><span class="advantage-icon" aria-hidden="true">⌂</span><h3>Pilihan kos beragam</h3><p>Jelajahi aneka contoh tempat tinggal dengan suasana dan kebutuhan berbeda.</p></article>
-          <article class="advantage-card reveal"><span class="advantage-icon" aria-hidden="true">◷</span><h3>Hemat waktu dan tenaga</h3><p>Bandingkan pilihan awal tanpa harus membuka banyak halaman sekaligus.</p></article>
-          <article class="advantage-card reveal"><span class="advantage-icon" aria-hidden="true">Rp</span><h3>Harga lebih transparan</h3><p>Biaya bulanan ditampilkan jelas agar lebih mudah disesuaikan dengan anggaran.</p></article>
-          <article class="advantage-card reveal"><span class="advantage-icon" aria-hidden="true">↗</span><h3>Bantu pemilik menjangkau pencari</h3><p>Konsep katalog memberi pemilik ruang untuk memperkenalkan kos kepada calon penghuni.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">01</span><h3>Langsung lihat daftar</h3><p>Jelajahi seluruh pilihan kos di beranda tanpa wajib membuat akun di awal.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">02</span><h3>Filter sesuai kebutuhan</h3><p>Saring kos berdasarkan kota, tipe penghuni, fasilitas, dan batas anggaran.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">03</span><h3>Harga bulanan jelas</h3><p>Nominal sewa ditampilkan langsung tanpa biaya tersembunyi.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">04</span><h3>Simpan ke wishlist</h3><p>Tandai beberapa kos favorit untuk dibandingkan sebelum mengajukan sewa.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">05</span><h3>Chat pemilik kos</h3><p>Tanyakan ketersediaan kamar atau jadwal survei langsung dari dashboard.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">06</span><h3>Riwayat tagihan rapi</h3><p>Pantau status pengajuan sewa dan pembayaran bulanan dalam satu halaman.</p></article>
         </div>
         <div class="carousel-dots" data-dots-for="keunggulan" aria-label="Navigasi keunggulan PintuKos"></div>
       </div>
@@ -186,25 +195,24 @@
     <section class="tips-section section-pad" id="tips" aria-labelledby="tips-title">
       <div class="section-wrap">
         <div class="section-heading reveal">
-          <div><p class="eyebrow">Catatan kecil sebelum pindah</p><h2 id="tips-title">Tips Menemukan<br><span>Kos yang Tepat.</span></h2></div>
-          <p class="section-intro">Sedikit persiapan bisa membuat pengalaman ngekos jadi lebih nyaman. Simpan hal-hal ini saat mulai mencari.</p>
+          <div><p class="eyebrow">Panduan Singkat</p><h2 id="tips-title">Tips Memilih<br><span>Kos yang Tepat.</span></h2></div>
+          <p class="section-intro">Enam hal penting yang perlu dicek sebelum menentukan kamar kos.</p>
         </div>
         <div class="tips-grid mobile-carousel" data-carousel="tips">
-          <article class="tip-card reveal"><span class="tip-number">01</span><span class="tip-icon" aria-hidden="true">⌖</span><h3>Pilih lokasi strategis</h3><p>Pertimbangkan jarak ke kampus, tempat kerja, transportasi umum, dan kebutuhan harian.</p><span class="tip-bottom">Pilih lokasi yang mendukung ritmemu</span></article>
-          <article class="tip-card reveal"><span class="tip-number">02</span><span class="tip-icon" aria-hidden="true">Rp</span><h3>Sesuaikan dengan budget</h3><p>Hitung biaya sewa dan kebutuhan bulanan lain agar pilihan tetap nyaman dijalani.</p><span class="tip-bottom">Sisakan ruang untuk kebutuhan lain</span></article>
-          <article class="tip-card reveal"><span class="tip-number">03</span><span class="tip-icon" aria-hidden="true">⌂</span><h3>Periksa fasilitas kos</h3><p>Pastikan fasilitas yang tersedia sesuai kebutuhanmu, lalu tanyakan detailnya.</p><span class="tip-bottom">Cek langsung sebelum memutuskan</span></article>
-          <article class="tip-card reveal"><span class="tip-number">04</span><span class="tip-icon" aria-hidden="true">✓</span><h3>Utamakan keamanan</h3><p>Perhatikan akses masuk, pencahayaan, lingkungan sekitar, dan keamanan area.</p><span class="tip-bottom">Rasa aman itu penting</span></article>
-          <article class="tip-card reveal"><span class="tip-number">05</span><span class="tip-icon" aria-hidden="true">♡</span><h3>Baca ulasan penghuni</h3><p>Pengalaman penghuni bisa memberi gambaran tambahan sebelum kamu survei.</p><span class="tip-bottom">Cari tahu dari beberapa sumber</span></article>
-          <article class="tip-card reveal"><span class="tip-number">06</span><span class="tip-icon" aria-hidden="true">≡</span><h3>Perhatikan aturan kos</h3><p>Pahami jam bertamu, kebijakan penghuni, dan aturan lain sebelum menyewa.</p><span class="tip-bottom">Tanyakan hal yang belum jelas</span></article>
+          <article class="tip-card reveal"><span class="tip-number">01</span><h3>Cek jarak lokasi</h3><p>Pastikan dekat dengan kampus, tempat kerja, dan akses transportasi harian.</p><span class="tip-bottom">Hemat waktu perjalanan</span></article>
+          <article class="tip-card reveal"><span class="tip-number">02</span><h3>Sesuaikan anggaran</h3><p>Hitung sewa bulanan beserta biaya listrik, air, atau parkir jika terpisah.</p><span class="tip-bottom">Sesuai kemampuan bulanan</span></article>
+          <article class="tip-card reveal"><span class="tip-number">03</span><h3>Pastikan fasilitas utama</h3><p>Periksa kondisi kamar mandi, koneksi Wi-Fi, dan kelengkapan perabot.</p><span class="tip-bottom">Cek sebelum bayar</span></article>
+          <article class="tip-card reveal"><span class="tip-number">04</span><h3>Perhatikan keamanan</h3><p>Tanyakan sistem kunci gerbang, area parkir, dan penerangan sekitar kos.</p><span class="tip-bottom">Lingkungan aman dan tenang</span></article>
+          <article class="tip-card reveal"><span class="tip-number">05</span><h3>Pahami aturan kos</h3><p>Pastikan jam malam, aturan tamu, dan kebijakan kebersihan sesuai kebiasaanmu.</p><span class="tip-bottom">Hindari salah paham</span></article>
+          <article class="tip-card reveal"><span class="tip-number">06</span><h3>Hubungi pemilik dulu</h3><p>Gunakan fitur chat untuk memastikan kamar masih kosong sebelum datang survei.</p><span class="tip-bottom">Konfirmasi lebih cepat</span></article>
         </div>
         <div class="carousel-dots" data-dots-for="tips" aria-label="Navigasi tips cari kos"></div>
       </div>
     </section>
 
     <section class="closing-cta section-wrap reveal" aria-labelledby="closing-title">
-      <div class="closing-pattern" aria-hidden="true">✳</div>
-      <div><p class="eyebrow">Cerita barumu menunggu</p><h2 id="closing-title">Satu langkah kecil<br>menuju <span>tempat barumu.</span></h2></div>
-      <a class="button button-light" href="#rekomendasi">Jelajahi pilihan <span aria-hidden="true">↗</span></a>
+      <div><p class="eyebrow">Siap Pindah?</p><h2 id="closing-title">Temukan kos pilihanmu<br>di <span>beranda sekarang.</span></h2></div>
+      <a class="button button-light" href="dashboard.html">Masuk ke Beranda</a>
     </section>
   </main>
 
@@ -212,33 +220,88 @@
     <div class="section-wrap footer-main">
       <div class="footer-brand">
         <a class="brand" href="#top" aria-label="PintuKos, kembali ke atas"><img src="assets/Logo PintuKos.png" alt="PintuKos" width="172" height="52"></a>
-        <p>Ruang untuk pulang, tumbuh,<br>dan memulai cerita baru.</p>
+        <p>Platform pencarian dan pengelolaan kos yang ringkas dan transparan.</p>
       </div>
-      <div class="footer-links"><h2>Jelajahi</h2><a href="#top">Home</a><a href="#rekomendasi">Rekomendasi kos</a><a href="#tips">Tips cari kos</a><a href="#keunggulan">Keunggulan</a></div>
-      <div class="footer-links"><h2>Pencari kos</h2><a href="#rekomendasi">Lihat rekomendasi</a><button type="button" data-login-role="Pencari Kos">Login pencari kos</button></div>
-      <div class="footer-links"><h2>Pemilik kos</h2><button type="button" data-login-role="Pemilik Kos">Login pemilik kos</button><p class="footer-note"><strong>Kontak &amp; media sosial</strong><br>Kanal resmi akan tersedia saat layanan diluncurkan.</p></div>
+      <div class="footer-links"><h2>Menu</h2><a href="#top">Home</a><a href="dashboard.html">Beranda kos</a><a href="#keunggulan">Keunggulan</a><a href="#tips">Tips cari kos</a></div>
+      <div class="footer-links"><h2>Pencari Kos</h2><a href="dashboard.html">Cari & filter kos</a><button type="button" data-login-role="Pencari Kos">Login pencari kos</button></div>
+      <div class="footer-links"><h2>Pemilik Kos</h2><button type="button" data-login-role="Pemilik Kos">Login pemilik kos</button></div>
     </div>
-    <div class="section-wrap footer-bottom"><span>© 2026 PintuKos. All Rights Reserved.</span><span>Dibuat untuk awal cerita yang lebih nyaman <span aria-hidden="true">✳</span></span></div>
+    <div class="section-wrap footer-bottom"><span>© 2026 PintuKos. All Rights Reserved.</span><span>Cari kos lebih mudah</span></div>
   </footer>
 
   <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-dialog-title">
-    <button class="dialog-close login-dialog-close" type="button" aria-label="Tutup informasi login">×</button>
-    <p class="eyebrow">PintuKos</p>
-    <h2 id="login-dialog-title">Login</h2>
-    <p class="login-dialog-copy">Login <span id="login-role"></span> belum tersedia di demo ini. Kamu tetap bisa menjelajahi katalog contoh kos.</p>
-    <a class="button button-primary" href="#rekomendasi">Lihat rekomendasi kos <span aria-hidden="true">↗</span></a>
+    <button class="dialog-close login-dialog-close" type="button" aria-label="Tutup pop-up akun">×</button>
+
+    <div class="login-header">
+      <p class="eyebrow" id="login-eyebrow">Akun Pencari Kos</p>
+      <h2 id="login-dialog-title">Masuk sebagai Pencari Kos</h2>
+      <p class="login-dialog-copy" id="login-subtitle">Masuk untuk menyimpan wishlist, mengajukan sewa, dan chat pemilik kos.</p>
+    </div>
+
+    <div class="role-switcher" role="tablist" aria-label="Pilih jenis akun">
+      <button class="role-tab is-active" type="button" role="tab" aria-selected="true" data-role-tab="Pencari Kos">Pencari Kos</button>
+      <button class="role-tab" type="button" role="tab" aria-selected="false" data-role-tab="Pemilik Kos">Pemilik Kos</button>
+    </div>
+
+    <form class="login-form" id="auth-form">
+      <input type="hidden" name="role" id="login-role-input" value="Pencari Kos">
+      <input type="hidden" name="mode" id="auth-mode-input" value="login">
+
+      <div class="login-field" id="register-name-field" hidden>
+        <label for="register-name">Nama Lengkap</label>
+        <input id="register-name" name="fullName" type="text" placeholder="Masukkan nama lengkap" autocomplete="name">
+      </div>
+
+      <div class="login-field">
+        <label for="auth-email" id="auth-email-label">Email</label>
+        <input id="auth-email" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+      </div>
+
+      <div class="login-field">
+        <div class="login-label-row">
+          <label for="auth-password">Kata Sandi</label>
+          <a class="login-forgot" href="#login-forgot" id="login-forgot-link">Lupa sandi?</a>
+        </div>
+        <div class="password-wrap">
+          <input id="auth-password" name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+          <button class="password-toggle" id="toggle-password" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false">Lihat</button>
+        </div>
+      </div>
+
+      <p class="login-feedback" id="login-feedback" role="status" aria-live="polite" hidden></p>
+
+      <button class="button button-primary login-submit" id="login-submit-btn" type="submit">Masuk sebagai Pencari Kos</button>
+    </form>
+
+    <div class="login-divider" aria-hidden="true"><span>atau</span></div>
+
+    <button class="button button-google" id="google-login-btn" type="button">
+      <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+      </svg>
+      <span id="google-btn-text">Lanjutkan dengan Google</span>
+    </button>
+
+    <p class="login-footer-text" id="login-switch-hint">
+      Belum punya akun pencari kos? <button class="login-inline-link" type="button" id="auth-mode-toggle">Daftar sekarang</button>
+    </p>
   </dialog>
 
   <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="dialog-title">
     <div class="dialog-photo"><img id="dialog-image" src="" alt=""><button class="dialog-close" type="button" aria-label="Tutup detail">×</button></div>
     <div class="dialog-content">
-      <p class="eyebrow">Detail pilihan contoh</p>
+      <p class="eyebrow">Detail Kos</p>
       <div class="dialog-title-row"><div><h2 id="dialog-title"></h2><p id="dialog-location"></p></div><span class="rating"><span aria-hidden="true">★</span> <span id="dialog-rating"></span></span></div>
       <p class="dialog-description" id="dialog-description"></p>
       <h3>Fasilitas</h3>
       <ul class="dialog-amenities" id="dialog-amenities"></ul>
-      <p class="dialog-price" id="dialog-price"></p>
-      <p class="dialog-disclaimer">Informasi ini hanya contoh untuk demo. Hubungi pemilik dan verifikasi detail secara mandiri sebelum menyewa.</p>
+      <div class="dialog-footer-row">
+        <p class="dialog-price" id="dialog-price"></p>
+        <button class="button button-primary dialog-book-btn" id="dialog-book-btn" type="button">Ajukan Sewa</button>
+      </div>
     </div>
   </dialog>
 </body>

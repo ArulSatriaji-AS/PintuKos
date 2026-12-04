@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Beranda Pencari Kos PintuKos — Cari kos, simpan wishlist, kelola booking, dan chat pemilik kos.">
+  <title>Beranda Pencari Kos — PintuKos</title>
+  <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body class="dashboard-body">
+  <header class="site-header is-scrolled">
+    <div class="nav-shell">
+      <a class="brand" href="index.html" aria-label="PintuKos, kembali ke landing page">
+        <img src="assets/Logo PintuKos.png" alt="Logo PintuKos" width="172" height="52">
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="dashboard-nav" aria-label="Buka menu navigasi">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="dashboard-nav" aria-label="Menu Dashboard Pencari Kos">
+        <button class="dash-nav-link is-active" type="button" data-tab-target="explore">Cari Kos</button>
+        <button class="dash-nav-link" type="button" data-tab-target="wishlist">Wishlist <span class="nav-badge" id="nav-wishlist-count">0</span></button>
+        <button class="dash-nav-link" type="button" data-tab-target="bookings">Booking &amp; Tagihan <span class="nav-badge" id="nav-booking-count">0</span></button>
+        <button class="dash-nav-link" type="button" data-tab-target="chat">Chat <span class="nav-badge" id="nav-chat-count">2</span></button>
+        <div class="nav-auth" id="dash-auth-area">
+          <button class="nav-auth-button nav-auth-owner" type="button" id="dash-open-login">Masuk / Daftar</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <section class="dash-top-bar">
+      <div class="section-wrap dash-top-inner">
+        <div>
+          <p class="eyebrow">Beranda Pencari Kos</p>
+          <h1 class="dash-title" id="dash-greeting">Temukan Kos Pilihanmu</h1>
+          <p class="dash-subtitle" id="dash-subgreeting">Jelajahi daftar kos secara bebas. Login hanya saat mengajukan sewa atau chat pemilik.</p>
+        </div>
+        <div class="dash-tabs" role="tablist" aria-label="Menu utama pencari kos">
+          <button class="dash-tab is-active" type="button" role="tab" aria-selected="true" data-tab-target="explore">Cari Kos</button>
+          <button class="dash-tab" type="button" role="tab" aria-selected="false" data-tab-target="wishlist">Wishlist (<span id="tab-wishlist-count">0</span>)</button>
+          <button class="dash-tab" type="button" role="tab" aria-selected="false" data-tab-target="bookings">Booking &amp; Tagihan</button>
+          <button class="dash-tab" type="button" role="tab" aria-selected="false" data-tab-target="chat">Chat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: PENCARIAN & FILTER (Tampilan Ringkas Konsisten di HP & Laptop) -->
+    <section class="dash-panel section-wrap" id="panel-explore" role="tabpanel">
+      <div class="search-filter-bar" aria-label="Pencarian dan filter kos">
+        <div class="search-input-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16.5 16.5 4 4"></path>
+          </svg>
+          <label class="sr-only" for="filter-query">Cari nama kos, kampus, atau lokasi</label>
+          <input id="filter-query" type="search" placeholder="Cari nama kos, kampus, atau lokasi..." autocomplete="off">
+        </div>
+
+        <button class="filter-trigger-btn" type="button" id="open-filter-modal-btn" aria-haspopup="dialog" aria-controls="filter-dialog">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M7 12h10M10 17h4"></path>
+          </svg>
+          <span>Filter</span>
+          <span class="filter-active-badge" id="filter-active-badge" hidden>0</span>
+        </button>
+      </div>
+
+      <div class="results-bar">
+        <div class="results-left">
+          <p id="explore-result-text">Menampilkan 6 pilihan kos</p>
+          <button class="inline-reset-link" type="button" id="quick-reset-btn" hidden>Reset filter</button>
+        </div>
+        <span class="results-hint">Pilih kartu kos untuk melihat detail &amp; chat pemilik</span>
+      </div>
+
+      <div class="dash-grid" id="explore-grid"></div>
+
+      <div class="empty-state" id="explore-empty" hidden>
+        <h3>Tidak ada kos yang sesuai filter.</h3>
+        <p>Ubah kata kunci pencarian atau atur ulang filter kota dan harga.</p>
+        <button class="button button-outline" type="button" id="empty-reset-btn">Tampilkan Semua Kos</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: WISHLIST / SIMPAN KOS -->
+    <section class="dash-panel section-wrap" id="panel-wishlist" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Wishlist Kos Tersimpan</h2>
+          <p>Bandingkan kos pilihanmu sebelum mengajukan sewa atau menghubungi pemilik.</p>
+        </div>
+        <button class="button button-outline" type="button" data-tab-target="explore">Tambah Pilihan Kos</button>
+      </div>
+
+      <div class="wishlist-summary" id="wishlist-summary" hidden></div>
+      <div class="dash-grid" id="wishlist-grid"></div>
+
+      <div class="empty-state" id="wishlist-empty">
+        <h3>Wishlist masih kosong.</h3>
+        <p>Tekan ikon hati pada daftar kos untuk menyimpan pilihan favoritmu di sini.</p>
+        <button class="button button-primary" type="button" data-tab-target="explore">Cari Kos Sekarang</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: BOOKING & RIWAYAT TAGIHAN -->
+    <section class="dash-panel section-wrap" id="panel-bookings" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Booking &amp; Riwayat Tagihan</h2>
+          <p>Pantau pengajuan sewa kamar dan status pembayaran bulananmu.</p>
+        </div>
+        <button class="button button-primary" type="button" data-tab-target="explore">Ajukan Sewa Baru</button>
+      </div>
+
+      <div class="auth-notice-card" id="bookings-guest-notice">
+        <div>
+          <strong>Kamu sedang melihat mode tamu</strong>
+          <p>Login dengan email dan kata sandi untuk menyimpan riwayat booking dan pembayaran.</p>
+        </div>
+        <button class="button button-primary" type="button" id="bookings-login-btn">Login Sekarang</button>
+      </div>
+
+      <div class="booking-layout">
+        <div class="booking-section">
+          <h3>Status Pengajuan Sewa</h3>
+          <div class="booking-list" id="booking-list"></div>
+          <div class="empty-state compact-empty" id="booking-empty">
+            <h3>Belum ada pengajuan sewa.</h3>
+            <p>Pilih kos yang kamu sukai di tab Cari Kos, lalu ajukan sewa di halaman detail.</p>
+          </div>
+        </div>
+
+        <div class="booking-section">
+          <h3>Riwayat Tagihan</h3>
+          <div class="invoice-list" id="invoice-list"></div>
+          <div class="empty-state compact-empty" id="invoice-empty">
+            <h3>Belum ada tagihan.</h3>
+            <p>Tagihan akan muncul otomatis setelah kamu mengajukan sewa kos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FITUR CHAT -->
+    <section class="dash-panel section-wrap" id="panel-chat" role="tabpanel" hidden>
+      <div class="panel-header">
+        <div>
+          <h2>Chat Pemilik Kos</h2>
+          <p>Tanyakan ketersediaan kamar, fasilitas, atau jadwal survei secara langsung.</p>
+        </div>
+      </div>
+
+      <div class="chat-shell">
+        <aside class="chat-sidebar" aria-label="Daftar percakapan">
+          <div class="chat-sidebar-head">
+            <strong>Percakapan</strong>
+          </div>
+          <div class="chat-thread-list" id="chat-thread-list"></div>
+        </aside>
+
+        <div class="chat-room">
+          <div class="chat-room-head" id="chat-room-head">
+            <div>
+              <strong id="chat-active-owner">Pilih percakapan</strong>
+              <small id="chat-active-kos">Klik salah satu pemilik kos untuk mulai chat</small>
+            </div>
+            <a class="button button-outline chat-book-shortcut" id="chat-detail-link" href="detail.html?kos=kost-sora" hidden>Lihat Detail Kos</a>
+          </div>
+
+          <div class="chat-messages" id="chat-messages"></div>
+
+          <div class="chat-quick-replies" id="chat-quick-replies">
+            <button type="button" data-quick-msg="Halo, apakah kamar masih tersedia?">Apakah kamar masih tersedia?</button>
+            <button type="button" data-quick-msg="Boleh jadwalkan survei lokasi besok?">Boleh survei lokasi besok?</button>
+            <button type="button" data-quick-msg="Apakah harga sudah termasuk listrik dan Wi-Fi?">Harga sudah termasuk listrik?</button>
+          </div>
+
+          <form class="chat-input-bar" id="chat-form">
+            <label class="sr-only" for="chat-input">Tulis pesan ke pemilik kos</label>
+            <input id="chat-input" type="text" placeholder="Tulis pesan ke pemilik kos..." autocomplete="off" required>
+            <button class="button button-primary" type="submit">Kirim</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP FILTER KOS (Dipakai untuk HP maupun Laptop) -->
+  <dialog class="filter-dialog" id="filter-dialog" aria-labelledby="filter-dialog-title">
+    <div class="filter-dialog-head">
+      <h2 id="filter-dialog-title">Filter Kos</h2>
+      <button class="dialog-close filter-dialog-close" type="button" aria-label="Tutup filter">×</button>
+    </div>
+
+    <div class="filter-dialog-body">
+      <div class="filter-dialog-grid">
+        <div class="filter-group">
+          <span class="filter-group-label" id="modal-city-lbl">Kota / Wilayah</span>
+          <div class="custom-select" data-filter-key="city">
+            <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="modal-city-lbl">
+              <span class="custom-select-label">Semua Kota</span>
+              <svg class="custom-select-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 7.75 10 12.25l4.5-4.5"></path>
+              </svg>
+            </button>
+            <ul class="custom-select-menu" role="listbox" aria-labelledby="modal-city-lbl">
+              <li class="custom-select-option is-selected" role="option" aria-selected="true" data-value="all">Semua Kota</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Jakarta Selatan">Jakarta Selatan</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Yogyakarta">Yogyakarta</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Bandung">Bandung</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Surabaya">Surabaya</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Semarang">Semarang</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-group-label" id="modal-type-lbl">Tipe Kos</span>
+          <div class="custom-select" data-filter-key="type">
+            <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="modal-type-lbl">
+              <span class="custom-select-label">Semua Tipe</span>
+              <svg class="custom-select-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 7.75 10 12.25l4.5-4.5"></path>
+              </svg>
+            </button>
+            <ul class="custom-select-menu" role="listbox" aria-labelledby="modal-type-lbl">
+              <li class="custom-select-option is-selected" role="option" aria-selected="true" data-value="all">Semua Tipe</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Putra">Kos Putra</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Putri">Kos Putri</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="Campur">Kos Campur</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-group-label" id="modal-price-lbl">Harga per Bulan</span>
+          <div class="custom-select is-dropup" data-filter-key="price">
+            <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="modal-price-lbl">
+              <span class="custom-select-label">Semua Harga</span>
+              <svg class="custom-select-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 7.75 10 12.25l4.5-4.5"></path>
+              </svg>
+            </button>
+            <ul class="custom-select-menu" role="listbox" aria-labelledby="modal-price-lbl">
+              <li class="custom-select-option is-selected" role="option" aria-selected="true" data-value="all">Semua Harga</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="under-1300000">Di bawah Rp1,3 jt</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="1300000-1600000">Rp1,3 jt – Rp1,6 jt</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="above-1600000">Di atas Rp1,6 jt</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-group-label" id="modal-sort-lbl">Urutkan</span>
+          <div class="custom-select is-dropup" data-filter-key="sort">
+            <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="modal-sort-lbl">
+              <span class="custom-select-label">Rekomendasi</span>
+              <svg class="custom-select-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 7.75 10 12.25l4.5-4.5"></path>
+              </svg>
+            </button>
+            <ul class="custom-select-menu" role="listbox" aria-labelledby="modal-sort-lbl">
+              <li class="custom-select-option is-selected" role="option" aria-selected="true" data-value="recommended">Rekomendasi</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="price-asc">Harga Terendah</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="price-desc">Harga Tertinggi</li>
+              <li class="custom-select-option" role="option" aria-selected="false" data-value="rating-desc">Rating Tertinggi</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <span class="filter-modal-label">Fasilitas</span>
+        <div class="facility-chips" role="group" aria-label="Pilih fasilitas">
+          <button class="chip-btn" type="button" data-facility="Kamar mandi dalam">Kamar mandi dalam</button>
+          <button class="chip-btn" type="button" data-facility="Wi-Fi">Wi-Fi</button>
+          <button class="chip-btn" type="button" data-facility="Meja belajar">Meja belajar</button>
+          <button class="chip-btn" type="button" data-facility="Parkir motor">Parkir motor</button>
+          <button class="chip-btn" type="button" data-facility="Dapur bersama">Dapur bersama</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-dialog-footer">
+      <button class="button button-outline" type="button" id="modal-reset-btn">Reset</button>
+      <button class="button button-primary" type="button" id="modal-apply-btn">Tampilkan 6 Kos</button>
+    </div>
+  </dialog>
+
+  <!-- MODAL LOGIN / DAFTAR PENCARI KOS -->
+  <dialog class="login-dialog" id="dash-login-dialog" aria-labelledby="dash-login-title">
+    <button class="dialog-close login-dialog-close" type="button" aria-label="Tutup pop-up akun">×</button>
+
+    <div class="login-header">
+      <p class="eyebrow" id="dash-login-eyebrow">Akun Pencari Kos</p>
+      <h2 id="dash-login-title">Masuk ke Akunmu</h2>
+      <p class="login-dialog-copy" id="dash-login-subtitle">Masukkan email dan kata sandi untuk melanjutkan pengajuan sewa atau mengirim chat.</p>
+    </div>
+
+    <form class="login-form" id="dash-auth-form">
+      <input type="hidden" id="dash-auth-mode" value="login">
+
+      <div class="login-field" id="dash-register-name-field" hidden>
+        <label for="dash-register-name">Nama Lengkap</label>
+        <input id="dash-register-name" type="text" placeholder="Masukkan nama lengkap" autocomplete="name">
+      </div>
+
+      <div class="login-field">
+        <label for="dash-auth-email">Email</label>
+        <input id="dash-auth-email" type="email" placeholder="nama@email.com" autocomplete="email" required>
+      </div>
+
+      <div class="login-field">
+        <div class="login-label-row">
+          <label for="dash-auth-password">Kata Sandi</label>
+        </div>
+        <div class="password-wrap">
+          <input id="dash-auth-password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+          <button class="password-toggle" id="dash-toggle-password" type="button" aria-pressed="false">Lihat</button>
+        </div>
+      </div>
+
+      <button class="button button-primary login-submit" id="dash-auth-submit" type="submit">Masuk Sekarang</button>
+    </form>
+
+    <p class="login-footer-text" id="dash-auth-switch">
+      Belum punya akun? <button class="login-inline-link" type="button" id="dash-auth-toggle-btn">Daftar sekarang</button>
+    </p>
+  </dialog>
+</body>
+</html>
