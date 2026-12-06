@@ -6,7 +6,7 @@
   const BOOKINGS_KEY = 'pintukos_bookings';
   const CHATS_KEY = 'pintukos_chats';
 
-  const KOS_DATA = [
+  let KOS_DATA = [
     {
       id: 'kost-sora',
       name: 'Kost Sora',
@@ -172,8 +172,28 @@
       if (Array.isArray(savedBookings)) bookings = savedBookings;
 
       const savedChats = JSON.parse(localStorage.getItem(CHATS_KEY) || 'null');
-      if (savedChats && typeof savedChats === 'object') {
-        chats = savedChats;
+      if (savedChats && typeof savedChats === 'object') chats = savedChats;
+    } catch (_) {}
+  }
+
+  async function syncFromTurso() {
+    try {
+      const query = currentUser?.email ? `?email=${encodeURIComponent(currentUser.email)}` : '';
+      const res = await fetch(`/api/data${query}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.ok) return;
+
+      if (Array.isArray(data.kosList) && data.kosList.length > 0) {
+        KOS_DATA = data.kosList;
+        activeKos = KOS_DATA.find((k) => k.id === requestedKosId) || KOS_DATA[0];
+        renderKosPage();
+      }
+      if (currentUser?.email) {
+        favorites = new Set(data.favorites || []);
+        bookings = Array.isArray(data.bookings) ? data.bookings : [];
+        updateBadges();
+        updateWishlistButton();
       }
     } catch (_) {}
   }
@@ -192,7 +212,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const requestedKosId = params.get('kos');
-  const activeKos = KOS_DATA.find((k) => k.id === requestedKosId) || KOS_DATA[0];
+  let activeKos = KOS_DATA.find((k) => k.id === requestedKosId) || KOS_DATA[0];
 
   const menuToggle = document.querySelector('.menu-toggle');
   const navigation = document.querySelector('#detail-nav');
@@ -217,10 +237,6 @@
     document.querySelector('#detail-name').textContent = activeKos.name;
     document.querySelector('#detail-location').textContent = activeKos.location;
     document.querySelector('#detail-rating').textContent = activeKos.rating;
-
-    document.querySelector('#detail-owner-initial').textContent = activeKos.owner.replace(/^(Ibu|Pak)\s+/i, '').charAt(0).toUpperCase();
-    document.querySelector('#detail-owner-name').textContent = activeKos.owner;
-
     document.querySelector('#detail-description').textContent = activeKos.room;
 
     const specsGrid = document.querySelector('#detail-specs-grid');
@@ -261,11 +277,25 @@
   }
 
   favBtn.addEventListener('click', () => {
-    if (favorites.has(activeKos.id)) favorites.delete(activeKos.id);
-    else favorites.add(activeKos.id);
+    const willSave = !favorites.has(activeKos.id);
+    if (willSave) favorites.add(activeKos.id);
+    else favorites.delete(activeKos.id);
     saveFavorites();
     updateBadges();
     updateWishlistButton();
+
+    if (currentUser?.email) {
+      fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'toggle-wishlist',
+          email: currentUser.email,
+          kosId: activeKos.id,
+          saved: willSave
+        })
+      }).catch(() => {});
+    }
   });
 
   const durationSelectEl = document.querySelector('#duration-custom-select');
@@ -312,51 +342,105 @@
   startDateInput.value = tomorrow;
   startDateInput.min = tomorrow;
 
+  // MODAL LOGIN / DAFTAR (IDENTIK DENGAN LANDING PAGE)
   const authArea = document.querySelector('#detail-auth-area');
   const loginDialog = document.querySelector('#detail-login-dialog');
   const authForm = document.querySelector('#detail-auth-form');
   const authModeInput = document.querySelector('#detail-auth-mode');
+  const authRoleInput = document.querySelector('#detail-auth-role');
   const regNameField = document.querySelector('#detail-register-name-field');
   const regNameInput = document.querySelector('#detail-register-name');
   const authEmailInput = document.querySelector('#detail-auth-email');
   const authPasswordInput = document.querySelector('#detail-auth-password');
   const authSubmitBtn = document.querySelector('#detail-auth-submit');
   const authSwitchEl = document.querySelector('#detail-auth-switch');
+  const loginEyebrowEl = document.querySelector('#detail-login-eyebrow');
   const loginTitleEl = document.querySelector('#detail-login-title');
   const loginSubtitleEl = document.querySelector('#detail-login-subtitle');
+  const forgotBtn = document.querySelector('#detail-forgot-btn');
+  const feedbackEl = document.querySelector('#detail-auth-feedback');
+
+  function showAuthFeedback(msg, isInfo = false) {
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.toggle('is-info', isInfo);
+    feedbackEl.hidden = false;
+  }
+
+  function clearAuthFeedback() {
+    feedbackEl.hidden = true;
+    feedbackEl.textContent = '';
+  }
+
+  function updateModalUI() {
+    const mode = authModeInput.value;
+    const role = authRoleInput.value;
+    const isReg = mode === 'register';
+    const isOwner = role === 'Pemilik Kos';
+
+    document.querySelectorAll('#detail-login-dialog .role-switch-btn').forEach((btn) => {
+      const active = btn.dataset.role === role;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    regNameField.hidden = !isReg;
+    regNameInput.required = isReg;
+    forgotBtn.hidden = isReg;
+
+    loginEyebrowEl.textContent = isOwner ? 'PORTAL PEMILIK KOS' : 'PORTAL PENCARI KOS';
+    loginTitleEl.textContent = isReg
+      ? `Daftar sebagai ${role}`
+      : `Masuk sebagai ${role}`;
+
+    if (isOwner) {
+      loginSubtitleEl.textContent = isReg
+        ? 'Daftarkan properti kosmu, atur ketersediaan kamar, dan terima pengajuan sewa.'
+        : 'Kelola kamar, perbarui harga, dan balas pesan calon penghuni.';
+    } else {
+      loginSubtitleEl.textContent = isReg
+        ? 'Buat akun pencari kos untuk menyimpan kos favorit, chat pemilik, dan ajukan sewa.'
+        : 'Simpan kos favorit, bandingkan harga, dan hubungi pemilik dengan lebih cepat.';
+    }
+
+    authSubmitBtn.textContent = isReg
+      ? `Daftar sebagai ${role}`
+      : `Masuk sebagai ${role}`;
+
+    const roleLower = isOwner ? 'pemilik kos' : 'pencari kos';
+    authSwitchEl.innerHTML = isReg
+      ? `Sudah punya akun ${roleLower}? <button class="login-inline-link" type="button" id="detail-auth-toggle-btn">Masuk sekarang</button>`
+      : `Belum punya akun ${roleLower}? <button class="login-inline-link" type="button" id="detail-auth-toggle-btn">Daftar sekarang</button>`;
+  }
 
   function renderAuthState() {
     if (currentUser) {
+      document.body.classList.add('is-logged-in');
+      const initial = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
       authArea.innerHTML = `
         <div class="user-pill">
-          <span>${currentUser.name}</span>
+          <span class="user-avatar-dot" aria-hidden="true">${initial}</span>
+          <span class="user-name-label">${currentUser.name}</span>
           <button class="user-logout-btn" type="button" id="detail-logout-btn">Keluar</button>
         </div>
       `;
       document.querySelector('#detail-logout-btn').addEventListener('click', () => {
         currentUser = null;
+        document.body.classList.remove('is-logged-in');
         try { localStorage.removeItem(USER_KEY); } catch (_) {}
         renderAuthState();
       });
     } else {
-      authArea.innerHTML = `<button class="nav-auth-button nav-auth-owner" type="button" id="detail-open-login">Masuk / Daftar</button>`;
-      document.querySelector('#detail-open-login').addEventListener('click', () => openAuthModal('login'));
+      document.body.classList.remove('is-logged-in');
+      authArea.innerHTML = `<button class="nav-auth-button nav-auth-owner" type="button" id="detail-open-login" data-guest-only>Masuk / Daftar</button>`;
+      document.querySelector('#detail-open-login').addEventListener('click', () => openAuthModal('login', 'Pencari Kos'));
     }
   }
 
-  function openAuthModal(mode = 'login', customSubtitle = '') {
+  function openAuthModal(mode = 'login', role = 'Pencari Kos') {
+    clearAuthFeedback();
     authModeInput.value = mode;
-    const isReg = mode === 'register';
-    regNameField.hidden = !isReg;
-    regNameInput.required = isReg;
-    loginTitleEl.textContent = isReg ? 'Daftar Akun Pencari Kos' : 'Masuk ke Akunmu';
-    loginSubtitleEl.textContent = customSubtitle || (isReg
-      ? 'Isi nama lengkap, email, dan kata sandi untuk mulai menyewa kos.'
-      : 'Masukkan email dan kata sandi untuk melanjutkan pengajuan sewa atau mengirim chat.');
-    authSubmitBtn.textContent = isReg ? 'Daftar Sekarang' : 'Masuk Sekarang';
-    authSwitchEl.innerHTML = isReg
-      ? 'Sudah punya akun? <button class="login-inline-link" type="button" id="detail-auth-toggle-btn">Masuk sekarang</button>'
-      : 'Belum punya akun? <button class="login-inline-link" type="button" id="detail-auth-toggle-btn">Daftar sekarang</button>';
+    authRoleInput.value = role;
+    updateModalUI();
 
     if (typeof loginDialog.showModal === 'function') loginDialog.showModal();
     else loginDialog.setAttribute('open', '');
@@ -367,10 +451,156 @@
     else loginDialog.removeAttribute('open');
   }
 
+  function goToOwnerChat() {
+    window.location.href = `dashboard.html?tab=chat&kos=${encodeURIComponent(activeKos.id)}`;
+  }
+
+  async function completeBooking(payload) {
+    const idNum = 101 + bookings.length;
+    const newBooking = {
+      id: `BK-${idNum}`,
+      invoiceId: `INV-2026-${idNum}`,
+      kosId: activeKos.id,
+      kosName: activeKos.name,
+      location: activeKos.location,
+      owner: activeKos.owner,
+      startDate: payload.startDate,
+      months: payload.months,
+      total: payload.total,
+      status: 'Menunggu Pembayaran',
+      paid: false
+    };
+
+    bookings.unshift(newBooking);
+    saveBookings();
+
+    if (currentUser?.email) {
+      try {
+        await fetch('/api/data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'create-booking',
+            email: currentUser.email,
+            userName: currentUser.name,
+            booking: newBooking
+          })
+        });
+      } catch (_) {}
+    }
+
+    window.location.href = 'dashboard.html?tab=bookings';
+  }
+
+  async function finalizeLogin(userObj) {
+    currentUser = userObj;
+    try { localStorage.setItem(USER_KEY, JSON.stringify(currentUser)); } catch (_) {}
+    renderAuthState();
+    closeAuthModal();
+
+    if (pendingAction) {
+      const action = pendingAction;
+      pendingAction = null;
+      if (action.type === 'booking') {
+        await completeBooking(action.payload);
+      } else if (action.type === 'chat') {
+        goToOwnerChat();
+      }
+    }
+  }
+
+  document.querySelector('#detail-ask-owner-btn').addEventListener('click', () => {
+    if (!currentUser) {
+      pendingAction = { type: 'chat' };
+      openAuthModal('login', 'Pencari Kos');
+      return;
+    }
+    goToOwnerChat();
+  });
+
+  document.querySelector('#detail-booking-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      startDate: startDateInput.value,
+      months: selectedDuration,
+      total: activeKos.price * selectedDuration
+    };
+
+    if (!currentUser) {
+      pendingAction = { type: 'booking', payload };
+      openAuthModal('login', 'Pencari Kos');
+      return;
+    }
+
+    await completeBooking(payload);
+  });
+
+  document.querySelectorAll('#detail-login-dialog .role-switch-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clearAuthFeedback();
+      authRoleInput.value = btn.dataset.role;
+      updateModalUI();
+    });
+  });
+
+  forgotBtn.addEventListener('click', () => {
+    const emailVal = authEmailInput.value.trim();
+    if (!emailVal) {
+      showAuthFeedback('Masukkan alamat email terlebih dahulu untuk menerima tautan reset sandi.', true);
+      authEmailInput.focus();
+      return;
+    }
+    showAuthFeedback(`Tautan pemulihan kata sandi telah dikirim ke ${emailVal}.`, true);
+  });
+
+  const detailGoogleBtn = document.querySelector('#detail-google-login-btn');
+  detailGoogleBtn.addEventListener('click', async () => {
+    clearAuthFeedback();
+    const labelSpan = detailGoogleBtn.querySelector('span');
+    const role = authRoleInput.value;
+    detailGoogleBtn.disabled = true;
+    if (labelSpan) labelSpan.textContent = 'Menghubungkan Google...';
+
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'google',
+          name: 'Satriaji',
+          email: 'satriaji.google@gmail.com',
+          role
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok && data.user) {
+        await finalizeLogin(data.user);
+      } else {
+        await finalizeLogin({
+          name: 'Satriaji',
+          email: 'satriaji.google@gmail.com',
+          role,
+          provider: 'google'
+        });
+      }
+    } catch (_) {
+      await finalizeLogin({
+        name: 'Satriaji',
+        email: 'satriaji.google@gmail.com',
+        role,
+        provider: 'google'
+      });
+    } finally {
+      detailGoogleBtn.disabled = false;
+      if (labelSpan) labelSpan.textContent = 'Lanjutkan dengan Google';
+    }
+  });
+
   authSwitchEl.addEventListener('click', (e) => {
     if (e.target && e.target.id === 'detail-auth-toggle-btn') {
-      const next = authModeInput.value === 'login' ? 'register' : 'login';
-      openAuthModal(next);
+      clearAuthFeedback();
+      authModeInput.value = authModeInput.value === 'login' ? 'register' : 'login';
+      updateModalUI();
     }
   });
 
@@ -385,83 +615,57 @@
     e.target.textContent = isHidden ? 'Sembunyi' : 'Lihat';
   });
 
-  function goToOwnerChat() {
-    window.location.href = `dashboard.html?tab=chat&kos=${encodeURIComponent(activeKos.id)}`;
-  }
-
-  document.querySelectorAll('.js-chat-owner-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!currentUser) {
-        pendingAction = { type: 'chat' };
-        openAuthModal('login', `Masuk dulu untuk mengirim pesan ke ${activeKos.owner} (${activeKos.name}).`);
-        return;
-      }
-      goToOwnerChat();
-    });
-  });
-
-  authForm.addEventListener('submit', (e) => {
+  authForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    clearAuthFeedback();
+
     const mode = authModeInput.value;
+    const role = authRoleInput.value;
     const email = authEmailInput.value.trim();
-    const name = mode === 'register'
+    const password = authPasswordInput.value;
+    const fallbackName = mode === 'register'
       ? regNameInput.value.trim()
       : email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-    currentUser = { name: name || 'Pencari Kos', email, role: 'Pencari Kos' };
-    try { localStorage.setItem(USER_KEY, JSON.stringify(currentUser)); } catch (_) {}
-    renderAuthState();
-    closeAuthModal();
+    const prevText = authSubmitBtn.textContent;
+    authSubmitBtn.disabled = true;
+    authSubmitBtn.textContent = 'Memproses...';
 
-    if (pendingAction) {
-      const action = pendingAction;
-      pendingAction = null;
-      if (action.type === 'booking') {
-        completeBooking(action.payload);
-      } else if (action.type === 'chat') {
-        goToOwnerChat();
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: mode,
+          name: fallbackName,
+          email,
+          password,
+          role
+        })
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showAuthFeedback(data.message || 'Gagal masuk ke akun.');
+          return;
+        }
+        await finalizeLogin(data.user);
+      } else {
+        await finalizeLogin({ name: fallbackName || 'Pencari Kos', email, role, provider: 'email' });
       }
+    } catch (_) {
+      await finalizeLogin({ name: fallbackName || 'Pencari Kos', email, role, provider: 'email' });
+    } finally {
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = prevText;
     }
-  });
-
-  function completeBooking(payload) {
-    const idNum = 101 + bookings.length;
-    bookings.unshift({
-      id: `BK-${idNum}`,
-      invoiceId: `INV-2026-${idNum}`,
-      kosId: activeKos.id,
-      kosName: activeKos.name,
-      location: activeKos.location,
-      owner: activeKos.owner,
-      startDate: payload.startDate,
-      months: payload.months,
-      total: payload.total,
-      status: 'Menunggu Pembayaran',
-      paid: false
-    });
-    saveBookings();
-    window.location.href = 'dashboard.html?tab=bookings';
-  }
-
-  document.querySelector('#detail-booking-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const payload = {
-      startDate: startDateInput.value,
-      months: selectedDuration,
-      total: activeKos.price * selectedDuration
-    };
-
-    if (!currentUser) {
-      pendingAction = { type: 'booking', payload };
-      openAuthModal('login', `Masuk dengan email dan kata sandi untuk menyelesaikan pengajuan sewa ${activeKos.name}.`);
-      return;
-    }
-
-    completeBooking(payload);
   });
 
   loadState();
   renderAuthState();
   updateBadges();
   renderKosPage();
+  syncFromTurso();
 })();

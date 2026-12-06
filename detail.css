@@ -137,46 +137,6 @@
   font-size: 11px;
 }
 
-.detail-owner-strip {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid #edf2f8;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-.owner-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  color: white;
-  background: var(--ink);
-  font-family: var(--display);
-  font-size: 16px;
-  font-weight: 700;
-}
-.owner-meta {
-  flex: 1;
-  min-width: 160px;
-}
-.owner-meta strong {
-  display: block;
-  font-size: 14px;
-}
-.owner-meta span {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-}
-.jump-chat-btn {
-  min-height: 38px;
-  padding: 0 14px;
-  font-size: 12px;
-}
-
 .detail-card-section {
   padding: 20px;
   border: 1px solid var(--line);

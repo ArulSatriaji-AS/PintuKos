@@ -572,3 +572,29 @@ h1, h2, h3, p { margin-top: 0; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js-ready .reveal { opacity: 1; transform: none; }
 }
+
+@media (max-width: 639px) {
+  .listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .listing-grid .listing-photo {
+    aspect-ratio: 4 / 3;
+  }
+  .listing-grid .listing-info {
+    padding: 10px 11px 12px;
+  }
+  .listing-grid .listing-title-row h3 {
+    font-size: 14px;
+  }
+  .listing-grid .listing-location {
+    font-size: 11px;
+  }
+  .listing-grid .amenities span {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+  .listing-grid .amenities span:nth-child(n+3) {
+    display: none;
+  }
+}
