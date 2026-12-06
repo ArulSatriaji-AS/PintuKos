@@ -5,6 +5,7 @@
   const USER_KEY = 'pintukos_user';
   const BOOKINGS_KEY = 'pintukos_bookings';
   const CHATS_KEY = 'pintukos_chats';
+  const CHATS_USER_KEY = 'pintukos_chats_user';
 
   let KOS_DATA = [
     {
@@ -160,6 +161,41 @@
   let selectedDuration = 1;
   let pendingAction = null;
 
+  function addMonthsToDate(dateValue, months) {
+    const [year, month, day] = String(dateValue || '').split('-').map(Number);
+    if (!year || !month || !day) return '';
+    const targetMonth = month - 1 + Number(months);
+    const targetYear = year + Math.floor(targetMonth / 12);
+    const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+    const lastDay = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+    const result = new Date(targetYear, normalizedMonth, Math.min(day, lastDay));
+    return `${result.getFullYear()}-${String(result.getMonth() + 1).padStart(2, '0')}-${String(result.getDate()).padStart(2, '0')}`;
+  }
+
+  function normalizeBookingDates(booking) {
+    const tanggalMasuk = booking.tanggal_masuk || booking.startDate || '';
+    return {
+      ...booking,
+      startDate: booking.startDate || tanggalMasuk,
+      tanggal_masuk: tanggalMasuk,
+      tanggal_keluar: booking.tanggal_keluar || addMonthsToDate(tanggalMasuk, Number(booking.months) || 1)
+    };
+  }
+
+  function sanitizeChats(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    return Object.entries(value).reduce((stored, [kosId, messages]) => {
+      const kos = KOS_DATA.find((item) => item.id === kosId);
+      if (!kos || !Array.isArray(messages)) return stored;
+      const filtered = messages.filter((message) => !(
+        message.sender === 'owner' &&
+        message.text === `Halo! Saya ${kos.owner}. Kamar di ${kos.name} masih tersedia ${kos.roomsLeft} unit. Silakan tanyakan jika butuh info tambahan.`
+      ));
+      if (filtered.length > 0 || messages.length === 0) stored[kosId] = filtered;
+      return stored;
+    }, {});
+  }
+
   function loadState() {
     try {
       const savedFav = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
@@ -169,10 +205,12 @@
       if (savedUser && savedUser.email) currentUser = savedUser;
 
       const savedBookings = JSON.parse(localStorage.getItem(BOOKINGS_KEY) || '[]');
-      if (Array.isArray(savedBookings)) bookings = savedBookings;
+      if (Array.isArray(savedBookings)) bookings = savedBookings.map(normalizeBookingDates);
 
       const savedChats = JSON.parse(localStorage.getItem(CHATS_KEY) || 'null');
-      if (savedChats && typeof savedChats === 'object') chats = savedChats;
+      chats = currentUser && localStorage.getItem(CHATS_USER_KEY) === currentUser.email
+        ? sanitizeChats(savedChats)
+        : {};
     } catch (_) {}
   }
 
@@ -191,7 +229,10 @@
       }
       if (currentUser?.email) {
         favorites = new Set(data.favorites || []);
-        bookings = Array.isArray(data.bookings) ? data.bookings : [];
+        bookings = Array.isArray(data.bookings) ? data.bookings.map(normalizeBookingDates) : [];
+        const savedEmptyThreads = Object.fromEntries(Object.entries(chats)
+          .filter(([, messages]) => Array.isArray(messages) && messages.length === 0));
+        chats = Object.assign(sanitizeChats(data.chats), savedEmptyThreads);
         updateBadges();
         updateWishlistButton();
       }
@@ -225,7 +266,7 @@
   function updateBadges() {
     document.querySelector('#nav-wishlist-count').textContent = String(favorites.size);
     document.querySelector('#nav-booking-count').textContent = String(bookings.length);
-    document.querySelector('#nav-chat-count').textContent = String(Math.max(2, Object.keys(chats).length));
+    document.querySelector('#nav-chat-count').textContent = String(Object.keys(chats).length);
   }
 
   function renderKosPage() {
@@ -338,7 +379,9 @@
   }
 
   const startDateInput = document.querySelector('#detail-start-date');
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  const tomorrowDate = new Date();
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+  const tomorrow = `${tomorrowDate.getFullYear()}-${String(tomorrowDate.getMonth() + 1).padStart(2, '0')}-${String(tomorrowDate.getDate()).padStart(2, '0')}`;
   startDateInput.value = tomorrow;
   startDateInput.min = tomorrow;
 
@@ -465,6 +508,8 @@
       location: activeKos.location,
       owner: activeKos.owner,
       startDate: payload.startDate,
+      tanggal_masuk: payload.startDate,
+      tanggal_keluar: addMonthsToDate(payload.startDate, payload.months),
       months: payload.months,
       total: payload.total,
       status: 'Menunggu Pembayaran',
@@ -495,7 +540,15 @@
   async function finalizeLogin(userObj) {
     currentUser = userObj;
     try { localStorage.setItem(USER_KEY, JSON.stringify(currentUser)); } catch (_) {}
+    try {
+      chats = localStorage.getItem(CHATS_USER_KEY) === currentUser.email
+        ? sanitizeChats(JSON.parse(localStorage.getItem(CHATS_KEY) || 'null'))
+        : {};
+    } catch (_) {
+      chats = {};
+    }
     renderAuthState();
+    updateBadges();
     closeAuthModal();
 
     if (pendingAction) {

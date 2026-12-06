@@ -206,6 +206,8 @@ export async function ensureDatabase(db) {
         location TEXT NOT NULL,
         owner_name TEXT NOT NULL,
         start_date TEXT NOT NULL,
+        tanggal_masuk TEXT NOT NULL DEFAULT '',
+        tanggal_keluar TEXT NOT NULL DEFAULT '',
         months INTEGER NOT NULL,
         total INTEGER NOT NULL,
         status TEXT NOT NULL,
@@ -224,6 +226,15 @@ export async function ensureDatabase(db) {
     ],
     'write'
   );
+
+  const bookingColumns = await db.execute('PRAGMA table_info(bookings)');
+  const existingBookingColumns = new Set(bookingColumns.rows.map((column) => column.name));
+  if (!existingBookingColumns.has('tanggal_masuk')) {
+    await db.execute("ALTER TABLE bookings ADD COLUMN tanggal_masuk TEXT NOT NULL DEFAULT ''");
+  }
+  if (!existingBookingColumns.has('tanggal_keluar')) {
+    await db.execute("ALTER TABLE bookings ADD COLUMN tanggal_keluar TEXT NOT NULL DEFAULT ''");
+  }
 
   for (const kos of SEED_KOS) {
     await db.execute({

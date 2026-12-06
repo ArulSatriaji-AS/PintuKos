@@ -5,6 +5,7 @@
   const USER_KEY = 'pintukos_user';
   const BOOKINGS_KEY = 'pintukos_bookings';
   const CHATS_KEY = 'pintukos_chats';
+  const CHATS_USER_KEY = 'pintukos_chats_user';
 
   let KOS_DATA = [
     {
@@ -91,7 +92,7 @@
   let currentUser = null;
   let bookings = [];
   let chats = {};
-  let activeChatKosId = 'kost-sora';
+  let activeChatKosId = null;
   let pendingDashAction = null;
   const bookingCalcState = {};
 
@@ -135,18 +136,67 @@
     return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
   }
 
-  function getDefaultChats() {
-    const obj = {};
-    KOS_DATA.forEach((kos) => {
-      obj[kos.id] = [
-        {
-          sender: 'owner',
-          text: `Halo! Saya ${kos.owner}. Kamar di ${kos.name} masih tersedia ${kos.roomsLeft} unit. Silakan tanyakan jika butuh info tambahan.`,
-          time: '10.24'
-        }
-      ];
-    });
-    return obj;
+  function addMonthsToDate(dateValue, months) {
+    const [year, month, day] = String(dateValue || '').split('-').map(Number);
+    if (!year || !month || !day) return '';
+    const targetMonth = month - 1 + Number(months);
+    const targetYear = year + Math.floor(targetMonth / 12);
+    const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+    const lastDay = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+    const result = new Date(targetYear, normalizedMonth, Math.min(day, lastDay));
+    return `${result.getFullYear()}-${String(result.getMonth() + 1).padStart(2, '0')}-${String(result.getDate()).padStart(2, '0')}`;
+  }
+
+  function getStoredChats(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    return Object.entries(value).reduce((stored, [kosId, messages]) => {
+      const kos = KOS_DATA.find((item) => item.id === kosId);
+      if (!kos || !Array.isArray(messages)) return stored;
+      const filtered = messages.filter((message) => !(
+        message.sender === 'owner' &&
+        message.text === `Halo! Saya ${kos.owner}. Kamar di ${kos.name} masih tersedia ${kos.roomsLeft} unit. Silakan tanyakan jika butuh info tambahan.`
+      ));
+      if (filtered.length > 0 || messages.length === 0) stored[kosId] = filtered;
+      return stored;
+    }, {});
+  }
+
+  function normalizeBookingDates(booking) {
+    const tanggalMasuk = booking.tanggal_masuk || booking.startDate || '';
+    const months = Number(booking.months) || 1;
+    return {
+      ...booking,
+      startDate: booking.startDate || tanggalMasuk,
+      tanggal_masuk: tanggalMasuk,
+      tanggal_keluar: booking.tanggal_keluar || addMonthsToDate(tanggalMasuk, months)
+    };
+  }
+
+  function formatDate(dateValue) {
+    const date = new Date(`${dateValue}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return dateValue || '-';
+    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function getLeaseCountdown(dateValue) {
+    const endDate = new Date(`${dateValue}T00:00:00`);
+    if (Number.isNaN(endDate.getTime())) return 'Tanggal keluar belum tersedia';
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / 86400000);
+    if (daysLeft < 0) return 'Telah berakhir';
+    if (daysLeft === 0) return 'Berakhir hari ini';
+    return `Sisa ${daysLeft} hari`;
+  }
+
+  function getLeaseDatesMarkup(booking, months) {
+    const normalized = normalizeBookingDates({ ...booking, months });
+    const tanggalKeluar = addMonthsToDate(normalized.tanggal_masuk, months);
+    return `
+      <div class="sewa-date-row"><span>Masuk</span><strong>${formatDate(normalized.tanggal_masuk)}</strong></div>
+      <div class="sewa-date-row"><span>Keluar</span><strong>${formatDate(tanggalKeluar)}</strong></div>
+      <span class="sewa-countdown">${getLeaseCountdown(tanggalKeluar)}</span>
+    `;
   }
 
   function loadLocalState() {
@@ -158,12 +208,14 @@
       if (savedUser && savedUser.email) currentUser = savedUser;
 
       const savedBookings = JSON.parse(localStorage.getItem(BOOKINGS_KEY) || '[]');
-      if (Array.isArray(savedBookings)) bookings = savedBookings;
+      if (Array.isArray(savedBookings)) bookings = savedBookings.map(normalizeBookingDates);
 
       const savedChats = JSON.parse(localStorage.getItem(CHATS_KEY) || 'null');
-      chats = Object.assign(getDefaultChats(), savedChats && typeof savedChats === 'object' ? savedChats : {});
+      chats = currentUser && localStorage.getItem(CHATS_USER_KEY) === currentUser.email
+        ? getStoredChats(savedChats)
+        : {};
     } catch (_) {
-      chats = getDefaultChats();
+      chats = {};
     }
   }
 
@@ -171,7 +223,10 @@
     try {
       localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
       localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
-      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+      if (currentUser?.email) {
+        localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+        localStorage.setItem(CHATS_USER_KEY, currentUser.email);
+      }
     } catch (_) {}
   }
 
@@ -189,14 +244,10 @@
 
       if (currentUser?.email) {
         favorites = new Set(data.favorites || []);
-        bookings = Array.isArray(data.bookings) ? data.bookings : [];
-        const baseChats = getDefaultChats();
-        if (data.chats && typeof data.chats === 'object') {
-          Object.keys(data.chats).forEach((kId) => {
-            if (data.chats[kId].length > 0) baseChats[kId] = data.chats[kId];
-          });
-        }
-        chats = baseChats;
+        bookings = Array.isArray(data.bookings) ? data.bookings.map(normalizeBookingDates) : [];
+        const savedEmptyThreads = Object.fromEntries(Object.entries(chats)
+          .filter(([, messages]) => Array.isArray(messages) && messages.length === 0));
+        chats = Object.assign(getStoredChats(data.chats), savedEmptyThreads);
         saveLocalAll();
       }
 
@@ -232,7 +283,7 @@
     const wishCount = favorites.size;
     const activeSewaCount = bookings.filter((b) => b.paid).length;
     const totalSewaCount = bookings.length;
-    const chatCount = Object.keys(chats).filter((id) => (chats[id] || []).length > 0).length;
+    const chatCount = KOS_DATA.filter((kos) => Object.prototype.hasOwnProperty.call(chats, kos.id)).length;
 
     const navWish = document.querySelector('#nav-wishlist-count');
     const navChat = document.querySelector('#nav-chat-count');
@@ -618,7 +669,7 @@
   // =========================================================
   function renderChatThreads() {
     const listEl = document.querySelector('#chat-thread-list');
-    const threadKos = KOS_DATA.slice(0, 4);
+    const threadKos = KOS_DATA.filter((kos) => Object.prototype.hasOwnProperty.call(chats, kos.id));
     const headerCount = document.querySelector('#chat-header-count');
     if (headerCount) headerCount.textContent = `${threadKos.length} obrolan`;
 
@@ -652,8 +703,24 @@
   }
 
   function renderChatRoom() {
-    const kos = KOS_DATA.find((k) => k.id === activeChatKosId) || KOS_DATA[0];
-    activeChatKosId = kos.id;
+    const shell = document.querySelector('#chat-shell');
+    const emptyState = document.querySelector('#chat-empty-state');
+    const threadKos = KOS_DATA.filter((kos) => Object.prototype.hasOwnProperty.call(chats, kos.id));
+    if (threadKos.length === 0) {
+      activeChatKosId = null;
+      shell.hidden = true;
+      emptyState.hidden = false;
+      renderChatThreads();
+      return;
+    }
+
+    emptyState.hidden = true;
+    shell.hidden = false;
+    let kos = KOS_DATA.find((k) => k.id === activeChatKosId);
+    if (!kos || !Object.prototype.hasOwnProperty.call(chats, kos.id)) {
+      kos = threadKos[0];
+      activeChatKosId = kos.id;
+    }
 
     document.querySelector('#chat-owner-avatar').textContent = getInitials(kos.owner);
     document.querySelector('#chat-owner-name').textContent = kos.owner;
@@ -671,6 +738,21 @@
     msgsEl.scrollTop = msgsEl.scrollHeight;
 
     renderChatThreads();
+  }
+
+  function openChatForKos(kosId) {
+    if (!currentUser) {
+      pendingDashAction = { type: 'open-chat', kosId };
+      openAuthModal('login', 'Pencari Kos');
+      return;
+    }
+    if (!KOS_DATA.some((kos) => kos.id === kosId)) return;
+    if (!Array.isArray(chats[kosId])) chats[kosId] = [];
+    activeChatKosId = kosId;
+    saveLocalAll();
+    updateBadgesAndStats();
+    document.querySelector('.chat-shell')?.classList.add('is-room-open');
+    switchTab('chat');
   }
 
   function sendChatMessage(text) {
@@ -761,6 +843,29 @@
     return { totalAfterDiscount, dpAmount, payNow, remaining };
   }
 
+  function persistBookingDuration(booking, months) {
+    booking.months = months;
+    booking.tanggal_masuk = booking.tanggal_masuk || booking.startDate;
+    booking.tanggal_keluar = addMonthsToDate(booking.tanggal_masuk, months);
+    booking.startDate = booking.startDate || booking.tanggal_masuk;
+    saveLocalAll();
+
+    if (currentUser?.email) {
+      fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update-booking-duration',
+          email: currentUser.email,
+          bookingId: booking.id,
+          months,
+          tanggalMasuk: booking.tanggal_masuk,
+          tanggalKeluar: booking.tanggal_keluar
+        })
+      }).catch(() => {});
+    }
+  }
+
   function renderSewa() {
     const listEl = document.querySelector('#dash-booking-list');
     if (!listEl) return;
@@ -804,10 +909,7 @@
               <span>No. Invoice</span>
               <strong>${bk.invoiceId || '-'}</strong>
             </div>
-            <div class="sewa-breakdown-row">
-              <span>Mulai kos</span>
-              <strong>${bk.startDate}</strong>
-            </div>
+            <div class="sewa-dates">${getLeaseDatesMarkup(bk, bk.months)}</div>
           </div>
 
           <div class="sewa-actions">
@@ -820,9 +922,7 @@
           window.location.href = `detail.html?kos=${encodeURIComponent(bk.kosId)}`;
         });
         card.querySelector('[data-chat-kos]').addEventListener('click', () => {
-          activeChatKosId = bk.kosId;
-          document.querySelector('.chat-shell')?.classList.add('is-room-open');
-          switchTab('chat');
+          openChatForKos(bk.kosId);
         });
         return card;
       }
@@ -866,10 +966,7 @@
           </div>
         </div>
 
-        <div class="sewa-start-row">
-          <span>Mulai kos</span>
-          <strong>${bk.startDate}</strong>
-        </div>
+        <div class="sewa-dates">${getLeaseDatesMarkup(bk, calc.months)}</div>
 
         <div>
           <span class="sewa-section-label">Pembayaran fleksibel</span>
@@ -910,7 +1007,9 @@
 
       card.querySelectorAll('[data-dur]').forEach((durBtn) => {
         durBtn.addEventListener('click', () => {
-          bookingCalcState[bk.id].months = Number(durBtn.dataset.dur);
+          const months = Number(durBtn.dataset.dur);
+          bookingCalcState[bk.id].months = months;
+          persistBookingDuration(bk, months);
           renderSewa();
         });
       });
@@ -928,6 +1027,8 @@
           return;
         }
         bk.months = calc.months;
+        bk.tanggal_masuk = bk.tanggal_masuk || bk.startDate;
+        bk.tanggal_keluar = addMonthsToDate(bk.tanggal_masuk, calc.months);
         bk.total = amounts.totalAfterDiscount;
         bk.paid = true;
         bk.status = calc.payMode === 'dp' ? 'DP Lunas • Aktif' : 'Aktif / Lunas';
@@ -943,16 +1044,17 @@
             body: JSON.stringify({
               action: 'pay-booking',
               email: currentUser.email,
-              bookingId: bk.id
+              bookingId: bk.id,
+              months: bk.months,
+              tanggalMasuk: bk.tanggal_masuk,
+              tanggalKeluar: bk.tanggal_keluar
             })
           }).catch(() => {});
         }
       });
 
       card.querySelector('[data-chat-kos]').addEventListener('click', () => {
-        activeChatKosId = bk.kosId;
-        document.querySelector('.chat-shell')?.classList.add('is-room-open');
-        switchTab('chat');
+        openChatForKos(bk.kosId);
       });
 
       return card;
@@ -1020,10 +1122,14 @@
 
   function logoutUser() {
     currentUser = null;
+    chats = {};
+    activeChatKosId = null;
     document.body.classList.remove('is-logged-in');
     try { localStorage.removeItem(USER_KEY); } catch (_) {}
     renderAuthState();
     renderAkun();
+    updateBadgesAndStats();
+    if (!panels.chat.hidden) renderChatRoom();
     showToast('Anda telah keluar dari akun.');
   }
 
@@ -1139,6 +1245,13 @@
   async function finalizeLogin(userObj) {
     currentUser = userObj;
     try { localStorage.setItem(USER_KEY, JSON.stringify(currentUser)); } catch (_) {}
+    try {
+      chats = localStorage.getItem(CHATS_USER_KEY) === currentUser.email
+        ? getStoredChats(JSON.parse(localStorage.getItem(CHATS_KEY) || 'null'))
+        : {};
+    } catch (_) {
+      chats = {};
+    }
     renderAuthState();
     renderAkun();
     closeAuthModal();
@@ -1150,6 +1263,8 @@
       pendingDashAction = null;
       if (act.type === 'chat-message') {
         sendChatMessage(act.text);
+      } else if (act.type === 'open-chat') {
+        openChatForKos(act.kosId);
       } else if (act.type === 'go-detail') {
         window.location.href = `detail.html?kos=${encodeURIComponent(act.kosId)}`;
       }
@@ -1300,8 +1415,11 @@
   const urlParams = new URLSearchParams(window.location.search);
   const initialTab = urlParams.get('tab');
   const initialKos = urlParams.get('kos');
-  if (initialKos && KOS_DATA.some((k) => k.id === initialKos)) {
+  if (currentUser && initialKos && KOS_DATA.some((k) => k.id === initialKos)) {
     activeChatKosId = initialKos;
+    if (!Array.isArray(chats[initialKos])) chats[initialKos] = [];
+    document.querySelector('.chat-shell')?.classList.add('is-room-open');
+    saveLocalAll();
   }
   if (initialTab) {
     switchTab(initialTab);

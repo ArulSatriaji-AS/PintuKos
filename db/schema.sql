@@ -42,6 +42,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   location TEXT NOT NULL,
   owner_name TEXT NOT NULL,
   start_date TEXT NOT NULL,
+  tanggal_masuk TEXT NOT NULL DEFAULT '',
+  tanggal_keluar TEXT NOT NULL DEFAULT '',
   months INTEGER NOT NULL,
   total INTEGER NOT NULL,
   status TEXT NOT NULL,

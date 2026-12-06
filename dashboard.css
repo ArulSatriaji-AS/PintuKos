@@ -1,11 +1,11 @@
 :root {
-  --deep-navy: #0A192F;
-  --royal-blue: #2563EB;
-  --royal-soft: #EFF6FF;
-  --royal-tint: #DBEAFE;
+  --deep-navy: #0B245B;
+  --royal-blue: #637388;
+  --royal-soft: rgba(11, 36, 91, 0.1);
+  --royal-tint: #E7EAEE;
   --surface: #FFFFFF;
   --bg-slate: #F1F5F9;
-  --text-main: #0A192F;
+  --text-main: #0B245B;
   --text-muted: #64748B;
   --border-soft: #E2E8F0;
 }
@@ -32,7 +32,7 @@ body.is-logged-in .auth-notice-card {
   height: 64px;
   background: var(--surface);
   border-bottom: 1px solid var(--border-soft);
-  box-shadow: 0 2px 12px rgba(10, 25, 47, 0.04);
+  box-shadow: 0 2px 12px rgba(11, 36, 91, 0.04);
 }
 .dash-nav-shell {
   height: 100%;
@@ -182,7 +182,7 @@ body.is-logged-in .auth-notice-card {
   transition: background 0.18s ease, transform 0.15s ease;
 }
 .btn-navy:hover {
-  background: #132c4f;
+  background: var(--royal-blue);
 }
 .btn-navy-sm {
   min-height: 36px;
@@ -198,7 +198,7 @@ body.is-logged-in .auth-notice-card {
   transition: background 0.18s ease;
 }
 .btn-navy-sm:hover {
-  background: #132c4f;
+  background: var(--royal-blue);
 }
 
 /* =========================================================
@@ -236,16 +236,16 @@ body.is-logged-in .auth-notice-card {
   color: var(--deep-navy);
   background: var(--surface);
   font-size: 13px;
-  box-shadow: 0 2px 10px rgba(10, 25, 47, 0.03);
+  box-shadow: 0 2px 10px rgba(11, 36, 91, 0.03);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .search-input-wrap input::placeholder {
-  color: #94A3B8;
+  color: var(--surface);
 }
 .search-input-wrap input:focus {
   outline: none;
   border-color: var(--royal-blue);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(99, 115, 136, 0.18);
 }
 
 .filter-trigger-btn {
@@ -264,11 +264,11 @@ body.is-logged-in .auth-notice-card {
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(10, 25, 47, 0.14);
+  box-shadow: 0 4px 12px rgba(11, 36, 91, 0.14);
   transition: background 0.18s ease;
 }
 .filter-trigger-btn:hover {
-  background: #142c4e;
+  background: var(--royal-blue);
 }
 .filter-trigger-btn .field-icon {
   width: 18px;
@@ -393,12 +393,12 @@ body.is-logged-in .auth-notice-card {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 14px rgba(10, 25, 47, 0.04);
+  box-shadow: 0 4px 14px rgba(11, 36, 91, 0.04);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .kos-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(10, 25, 47, 0.08);
+  box-shadow: 0 10px 24px rgba(11, 36, 91, 0.08);
 }
 .kos-card-photo {
   position: relative;
@@ -421,7 +421,7 @@ body.is-logged-in .auth-notice-card {
   color: var(--deep-navy);
   font-size: 10.5px;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(10, 25, 47, 0.1);
+  box-shadow: 0 2px 6px rgba(11, 36, 91, 0.1);
 }
 .kos-fav-btn {
   position: absolute;
@@ -437,7 +437,7 @@ body.is-logged-in .auth-notice-card {
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(10, 25, 47, 0.12);
+  box-shadow: 0 2px 6px rgba(11, 36, 91, 0.12);
   transition: transform 0.15s ease;
 }
 .kos-fav-btn:hover {
@@ -475,7 +475,7 @@ body.is-logged-in .auth-notice-card {
   white-space: nowrap;
 }
 .kos-card-rating .star {
-  color: #0A192F;
+  color: var(--deep-navy);
 }
 .kos-card-location {
   margin: 2px 0 8px;
@@ -521,9 +521,9 @@ body.is-logged-in .auth-notice-card {
 .wishlist-summary-banner {
   margin-bottom: 16px;
   padding: 14px 16px;
-  border: 1px solid #BFDBFE;
+  border: 1px solid rgba(99, 115, 136, 0.35);
   border-radius: 16px;
-  background: #EFF6FF;
+  background: rgba(99, 115, 136, 0.1);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -552,7 +552,7 @@ body.is-logged-in .auth-notice-card {
   border: 1px solid var(--border-soft);
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 4px 14px rgba(10, 25, 47, 0.04);
+  box-shadow: 0 4px 14px rgba(11, 36, 91, 0.04);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -631,7 +631,7 @@ body.is-logged-in .auth-notice-card {
   transition: background 0.18s ease;
 }
 .wish-detail-btn:hover {
-  background: #142c4e;
+  background: var(--royal-blue);
 }
 .wish-delete-btn {
   width: 40px;
@@ -671,6 +671,12 @@ body.is-logged-in .auth-notice-card {
   font-size: 13.5px;
 }
 .empty-state-card[hidden] {
+  display: none;
+}
+.chat-empty-state {
+  margin-top: 16px;
+}
+.chat-shell[hidden] {
   display: none;
 }
 
@@ -923,7 +929,7 @@ body.is-logged-in .auth-notice-card {
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 2px 10px rgba(10, 25, 47, 0.04);
+  box-shadow: 0 2px 10px rgba(11, 36, 91, 0.04);
 }
 .chat-input-bar input {
   flex: 1;
@@ -965,7 +971,7 @@ body.is-logged-in .auth-notice-card {
 .auth-notice-card {
   margin-bottom: 16px;
   padding: 14px 16px;
-  border: 1px solid #BFDBFE;
+  border: 1px solid rgba(99, 115, 136, 0.35);
   border-radius: 16px;
   background: var(--surface);
   display: flex;
@@ -995,7 +1001,7 @@ body.is-logged-in .auth-notice-card {
   border: 1px solid var(--border-soft);
   border-radius: 20px;
   background: var(--surface);
-  box-shadow: 0 4px 16px rgba(10, 25, 47, 0.04);
+  box-shadow: 0 4px 16px rgba(11, 36, 91, 0.04);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1084,7 +1090,7 @@ body.is-logged-in .auth-notice-card {
 .duration-btn.has-promo {
   color: var(--royal-blue);
   background: var(--royal-soft);
-  border-color: #DBEAFE;
+  border-color: rgba(99, 115, 136, 0.35);
 }
 .duration-btn.is-active {
   background: var(--deep-navy);
@@ -1106,6 +1112,35 @@ body.is-logged-in .auth-notice-card {
   color: var(--deep-navy);
   font-weight: 700;
 }
+.sewa-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sewa-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.sewa-date-row span {
+  color: var(--text-muted);
+}
+.sewa-date-row strong {
+  color: var(--deep-navy);
+  font-weight: 700;
+  text-align: right;
+}
+.sewa-countdown {
+  align-self: flex-start;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--royal-soft);
+  color: var(--deep-navy);
+  font-size: 11px;
+  font-weight: 700;
+}
 
 .payment-mode-grid {
   display: grid;
@@ -1124,7 +1159,7 @@ body.is-logged-in .auth-notice-card {
 .pay-mode-card.is-active {
   border-color: var(--royal-blue);
   background: var(--surface);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px rgba(99, 115, 136, 0.18);
 }
 .pay-mode-top {
   display: flex;
@@ -1205,7 +1240,7 @@ body.is-logged-in .auth-notice-card {
   transition: background 0.18s ease;
 }
 .sewa-pay-btn:hover {
-  background: #142c4e;
+  background: var(--royal-blue);
 }
 .sewa-chat-btn {
   width: 100%;
@@ -1235,7 +1270,7 @@ body.is-logged-in .auth-notice-card {
   align-items: center;
   gap: 16px;
   margin-bottom: 14px;
-  box-shadow: 0 4px 14px rgba(10, 25, 47, 0.03);
+  box-shadow: 0 4px 14px rgba(11, 36, 91, 0.03);
 }
 .akun-avatar-lg {
   width: 64px;
@@ -1270,7 +1305,7 @@ body.is-logged-in .auth-notice-card {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-bottom: 14px;
-  box-shadow: 0 4px 14px rgba(10, 25, 47, 0.03);
+  box-shadow: 0 4px 14px rgba(11, 36, 91, 0.03);
 }
 .akun-stat-item {
   border: 0;
@@ -1303,7 +1338,7 @@ body.is-logged-in .auth-notice-card {
   background: var(--surface);
   overflow: hidden;
   margin-bottom: 14px;
-  box-shadow: 0 4px 14px rgba(10, 25, 47, 0.03);
+  box-shadow: 0 4px 14px rgba(11, 36, 91, 0.03);
 }
 .akun-menu-item {
   width: 100%;
@@ -1386,7 +1421,7 @@ body.is-logged-in .auth-notice-card {
   border-radius: 20px;
   background: var(--surface);
   text-align: center;
-  box-shadow: 0 4px 16px rgba(10, 25, 47, 0.04);
+  box-shadow: 0 4px 16px rgba(11, 36, 91, 0.04);
 }
 .akun-guest-icon {
   width: 60px;
@@ -1432,7 +1467,7 @@ body.is-logged-in .auth-notice-card {
   background: var(--surface);
   border: 1px solid rgba(226, 232, 240, 0.9);
   border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(10, 25, 47, 0.14);
+  box-shadow: 0 10px 30px rgba(11, 36, 91, 0.14);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
@@ -1464,8 +1499,8 @@ body.is-logged-in .auth-notice-card {
   stroke-linejoin: round;
 }
 .bottom-nav-btn.is-active {
-  background: var(--royal-soft);
-  color: var(--royal-blue);
+  background: rgba(11, 36, 91, 0.1);
+  color: var(--deep-navy);
   font-weight: 800;
 }
 .bottom-nav-btn.is-active svg {
@@ -1485,7 +1520,7 @@ body.is-logged-in .auth-notice-card {
   color: var(--surface);
   font-size: 12.5px;
   font-weight: 600;
-  box-shadow: 0 10px 26px rgba(10, 25, 47, 0.24);
+  box-shadow: 0 10px 26px rgba(11, 36, 91, 0.24);
   white-space: nowrap;
 }
 .dash-toast[hidden] {
@@ -1505,7 +1540,7 @@ body.is-logged-in .auth-notice-card {
   border-radius: 24px 24px 0 0;
   color: var(--deep-navy);
   background: var(--surface);
-  box-shadow: 0 -10px 40px rgba(10, 25, 47, 0.22);
+  box-shadow: 0 -10px 40px rgba(11, 36, 91, 0.22);
   overflow: visible;
 }
 .filter-dialog[open] {
@@ -1513,7 +1548,7 @@ body.is-logged-in .auth-notice-card {
   flex-direction: column;
 }
 .filter-dialog::backdrop {
-  background: rgba(10, 25, 47, 0.52);
+  background: rgba(11, 36, 91, 0.52);
   backdrop-filter: blur(3px);
 }
 .filter-dialog-head {
@@ -1599,7 +1634,7 @@ body.is-logged-in .auth-notice-card {
   border: 1px solid var(--border-soft);
   border-radius: 12px;
   background: var(--surface);
-  box-shadow: 0 12px 26px rgba(10, 25, 47, 0.14);
+  box-shadow: 0 12px 26px rgba(11, 36, 91, 0.14);
   display: none;
 }
 .custom-select.is-open .custom-select-menu {
@@ -1614,7 +1649,7 @@ body.is-logged-in .auth-notice-card {
 .custom-select-option:hover,
 .custom-select-option.is-selected {
   background: var(--royal-soft);
-  color: var(--royal-blue);
+  color: var(--deep-navy);
   font-weight: 700;
 }
 .facility-chips {
@@ -1633,9 +1668,9 @@ body.is-logged-in .auth-notice-card {
   cursor: pointer;
 }
 .chip-btn.is-selected {
-  border-color: var(--royal-blue);
-  background: var(--royal-soft);
-  color: var(--royal-blue);
+  border-color: var(--deep-navy);
+  background: var(--deep-navy);
+  color: var(--surface);
 }
 .filter-dialog-footer {
   padding: 14px 22px;
@@ -1681,9 +1716,9 @@ body.is-logged-in .auth-notice-card {
   border: 1px solid #fecaca;
 }
 .auth-feedback.is-info {
-  color: #1e40af;
-  background: #eff6ff;
-  border-color: #bfdbfe;
+  color: var(--deep-navy);
+  background: rgba(99, 115, 136, 0.1);
+  border-color: rgba(99, 115, 136, 0.35);
 }
 .auth-feedback[hidden] {
   display: none;
@@ -1849,7 +1884,7 @@ body.is-logged-in .auth-notice-card {
     inset: 0 auto 0 0;
     width: 248px;
     padding: 18px 14px;
-    background: var(--deep-navy);
+    background: var(--royal-blue);
     color: var(--surface);
     display: flex;
     flex-direction: column;
@@ -1881,7 +1916,7 @@ body.is-logged-in .auth-notice-card {
     gap: 10px;
     min-width: 0;
     text-decoration: none;
-    color: var(--surface);
+    color: var(--deep-navy);
   }
   body.sidebar-collapsed .sidebar-brand {
     justify-content: center;
@@ -1900,25 +1935,26 @@ body.is-logged-in .auth-notice-card {
     font-size: 12px;
     font-weight: 700;
     white-space: nowrap;
-    box-shadow: 0 6px 18px rgba(10, 25, 47, 0.22);
+    box-shadow: 0 6px 18px rgba(11, 36, 91, 0.22);
     z-index: 60;
     pointer-events: none;
   }
   .sidebar-logo-icon {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
-    background: var(--surface);
-    padding: 3px;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
     object-fit: contain;
     flex: 0 0 auto;
   }
   .sidebar-brand-text {
     font-family: var(--display);
-    font-size: 18px;
+    font-size: 1.3rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
+    color: var(--deep-navy);
   }
   .sidebar-toggle-btn {
     width: 32px;
@@ -1958,7 +1994,7 @@ body.is-logged-in .auth-notice-card {
     border: 0;
     border-radius: 12px;
     background: transparent;
-    color: #94A3B8;
+    color: var(--surface);
     font-size: 13.5px;
     font-weight: 600;
     display: flex;
@@ -1973,10 +2009,10 @@ body.is-logged-in .auth-notice-card {
     color: var(--surface);
   }
   .sidebar-link.is-active {
-    background: var(--royal-blue);
+    background: var(--deep-navy);
     color: var(--surface);
     font-weight: 700;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 4px 14px rgba(11, 36, 91, 0.25);
   }
   .sidebar-link svg {
     width: 20px;

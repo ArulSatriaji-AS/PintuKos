@@ -328,7 +328,7 @@
     button.addEventListener('click', () => {
       closeMenu();
       selectedKosIdForAuth = '';
-      renderAuthDialog(button.dataset.loginRole, 'login');
+      renderAuthDialog(button.dataset.loginRole, button.dataset.loginMode === 'register' ? 'register' : 'login');
       if (typeof loginDialog.showModal === 'function') loginDialog.showModal();
       else loginDialog.setAttribute('open', '');
     });

@@ -17,16 +17,16 @@
         <img src="assets/Logo PintuKos.png" alt="Logo PintuKos" width="172" height="52">
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Buka menu navigasi">
-        <span></span><span></span><span></span>
+        <span class="menu-label">Menu</span>
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Navigasi utama">
-        <a href="#top">Home</a>
-        <a href="dashboard.html">Beranda Kos</a>
+        <a href="#top">Beranda</a>
+        <a href="#cara-kerja">Cara kerja</a>
         <a href="#keunggulan">Keunggulan</a>
-        <a href="#tips">Tips Cari Kos</a>
         <div class="nav-auth">
-          <button class="nav-auth-button" type="button" data-login-role="Pencari Kos">Login Pencari Kos</button>
-          <button class="nav-auth-button nav-auth-owner" type="button" data-login-role="Pemilik Kos">Login Pemilik Kos</button>
+          <button class="nav-auth-button" type="button" data-login-role="Pencari Kos">Masuk</button>
+          <button class="nav-auth-button nav-auth-owner" type="button" data-login-role="Pemilik Kos" data-login-mode="register">Daftarkan kos</button>
         </div>
       </nav>
     </div>
@@ -35,38 +35,38 @@
   <main>
     <section class="hero section-wrap reveal" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">PintuKos Indonesia</p>
-        <h1 id="hero-title">Cari Kos Nyaman,<br><span>Tanpa Ribet.</span></h1>
-        <p class="hero-description">Bandingkan lokasi, harga, dan fasilitas kos secara transparan. Simpan pilihanmu di beranda, lalu login saat sudah siap mengajukan sewa.</p>
+        <p class="eyebrow">Temukan tempat tinggalmu</p>
+        <h1 id="hero-title">Cari kos nyaman.<br><span>Tanpa ribet.</span></h1>
+        <p class="hero-description">Temukan kamar yang pas dengan lokasi, harga, dan fasilitas yang kamu butuhkan. Jelajahi pilihan kos dengan mudah, tanpa langkah yang rumit.</p>
         <div class="hero-actions">
-          <a class="button button-primary hero-cta-btn" href="dashboard.html">Masuk</a>
-          <button class="button button-outline hero-secondary-btn" type="button" data-login-role="Pemilik Kos">Daftarkan Kosmu</button>
+          <a class="button button-primary hero-cta-btn" href="dashboard.html">Lihat pilihan kos -&gt;</a>
+          <button class="button button-outline hero-secondary-btn" type="button" data-login-role="Pencari Kos">Masuk</button>
         </div>
-        <p class="hero-footnote">Gratis menjelajahi daftar kos tanpa perlu login terlebih dahulu.</p>
+        <p class="hero-footnote">Gratis lihat kos, tanpa perlu masuk.</p>
       </div>
       <div class="hero-visual">
         <div class="hero-image-frame">
           <img class="hero-image" src="assets/room-teduh.jpg" alt="Kamar kos dengan cahaya alami dan meja belajar" fetchpriority="high">
           <div class="image-caption">
-            <span><strong>Kamar siap huni</strong><small>Sesuai kebutuhan dan anggaranmu</small></span>
+            <strong>Ruang nyaman, hari lebih tenang. &bull; PintuKos</strong>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="trust-strip section-wrap" aria-label="Alur pencarian PintuKos">
-      <p class="trust-intro">Mulai cari kos<br>lebih praktis.</p>
+    <section class="trust-strip section-wrap" id="cara-kerja" aria-labelledby="steps-title">
+      <h2 class="trust-intro" id="steps-title">Dari lihat-lihat, sampai ketemu yang pas.</h2>
       <div class="trust-item reveal">
         <span class="trust-step">01</span>
-        <span><strong>Lihat langsung</strong><small>Buka beranda tanpa akun</small></span>
+        <span><strong>Lihat pilihan kos</strong><small>Jelajahi berbagai pilihan tanpa harus masuk.</small></span>
       </div>
       <div class="trust-item reveal">
         <span class="trust-step">02</span>
-        <span><strong>Simpan wishlist</strong><small>Bandingkan harga & fasilitas</small></span>
+        <span><strong>Simpan yang kamu suka</strong><small>Simpan kos favorit untuk dilihat lagi.</small></span>
       </div>
       <div class="trust-item reveal">
         <span class="trust-step">03</span>
-        <span><strong>Ajukan sewa</strong><small>Login saat sudah cocok</small></span>
+        <span><strong>Ajukan sewa</strong><small>Hubungi pemilik saat menemukan yang pas.</small></span>
       </div>
     </section>
 
@@ -177,16 +177,13 @@
     <section class="advantages-section section-pad" id="keunggulan" aria-labelledby="advantages-title">
       <div class="section-wrap">
         <div class="section-heading reveal">
-          <div><p class="eyebrow">Kenapa PintuKos</p><h2 id="advantages-title">Keunggulan<br><span>PintuKos.</span></h2></div>
-          <p class="section-intro">Semua informasi utama disusun ringkas agar keputusanmu lebih cepat.</p>
+          <div><p class="eyebrow">Keunggulan PintuKos</p><h2 id="advantages-title">Pilih kos dengan lebih tenang.</h2></div>
+          <p class="section-intro">Hal penting untuk membantumu menemukan tempat tinggal yang tepat.</p>
         </div>
         <div class="advantages-grid mobile-carousel" data-carousel="keunggulan">
-          <article class="advantage-card reveal"><span class="card-index">01</span><h3>Langsung lihat daftar</h3><p>Jelajahi seluruh pilihan kos di beranda tanpa wajib membuat akun di awal.</p></article>
-          <article class="advantage-card reveal"><span class="card-index">02</span><h3>Filter sesuai kebutuhan</h3><p>Saring kos berdasarkan kota, tipe penghuni, fasilitas, dan batas anggaran.</p></article>
-          <article class="advantage-card reveal"><span class="card-index">03</span><h3>Harga bulanan jelas</h3><p>Nominal sewa ditampilkan langsung tanpa biaya tersembunyi.</p></article>
-          <article class="advantage-card reveal"><span class="card-index">04</span><h3>Simpan ke wishlist</h3><p>Tandai beberapa kos favorit untuk dibandingkan sebelum mengajukan sewa.</p></article>
-          <article class="advantage-card reveal"><span class="card-index">05</span><h3>Chat pemilik kos</h3><p>Tanyakan ketersediaan kamar atau jadwal survei langsung dari dashboard.</p></article>
-          <article class="advantage-card reveal"><span class="card-index">06</span><h3>Riwayat tagihan rapi</h3><p>Pantau status pengajuan sewa dan pembayaran bulanan dalam satu halaman.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">01 / Lokasi</span><h3>Lokasi yang pas</h3><p>Pilih area yang dekat dengan kampus, tempat kerja, dan aktivitas harianmu.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">02 / Harga</span><h3>Harga yang sesuai</h3><p>Bandingkan harga kos agar sesuai dengan anggaran bulananmu.</p></article>
+          <article class="advantage-card reveal"><span class="card-index">03 / Fasilitas</span><h3>Fasilitas yang kamu perlu</h3><p>Temukan fasilitas yang mendukung kenyamanan dan rutinitasmu.</p></article>
         </div>
         <div class="carousel-dots" data-dots-for="keunggulan" aria-label="Navigasi keunggulan PintuKos"></div>
       </div>
@@ -210,9 +207,15 @@
       </div>
     </section>
 
-    <section class="closing-cta section-wrap reveal" aria-labelledby="closing-title">
-      <div><p class="eyebrow">Siap Pindah?</p><h2 id="closing-title">Temukan kos pilihanmu<br>di <span>beranda sekarang.</span></h2></div>
-      <a class="button button-light" href="dashboard.html">Masuk ke Beranda</a>
+    <section class="closing-ctas section-wrap" aria-label="Mulai menggunakan PintuKos">
+      <div class="closing-cta closing-cta-primary">
+        <div><p class="eyebrow">Cari tempat tinggal</p><h2>Mulai dari pilihan yang cocok buatmu.</h2></div>
+        <a class="button button-light" href="dashboard.html">Lihat pilihan kos -&gt;</a>
+      </div>
+      <div class="closing-cta closing-cta-secondary">
+        <div><p class="eyebrow">Untuk pemilik kos</p><h2>Punya kos untuk disewakan?</h2></div>
+        <button class="button button-primary" type="button" data-login-role="Pemilik Kos" data-login-mode="register">Daftarkan kos</button>
+      </div>
     </section>
   </main>
 
@@ -222,11 +225,10 @@
         <a class="brand" href="#top" aria-label="PintuKos, kembali ke atas"><img src="assets/Logo PintuKos.png" alt="PintuKos" width="172" height="52"></a>
         <p>Platform pencarian dan pengelolaan kos yang ringkas dan transparan.</p>
       </div>
-      <div class="footer-links"><h2>Menu</h2><a href="#top">Home</a><a href="dashboard.html">Beranda kos</a><a href="#keunggulan">Keunggulan</a><a href="#tips">Tips cari kos</a></div>
-      <div class="footer-links"><h2>Pencari Kos</h2><a href="dashboard.html">Cari & filter kos</a><button type="button" data-login-role="Pencari Kos">Login pencari kos</button></div>
-      <div class="footer-links"><h2>Pemilik Kos</h2><button type="button" data-login-role="Pemilik Kos">Login pemilik kos</button></div>
+      <div class="footer-links"><h2>Jelajahi</h2><a href="#top">Beranda</a><a href="#cara-kerja">Cara kerja</a><a href="#keunggulan">Keunggulan</a><a href="dashboard.html">Pilihan kos</a></div>
+      <div class="footer-links"><h2>Akun</h2><button type="button" data-login-role="Pencari Kos">Masuk</button><button type="button" data-login-role="Pemilik Kos" data-login-mode="register">Daftarkan kos</button></div>
     </div>
-    <div class="section-wrap footer-bottom"><span>© 2026 PintuKos. All Rights Reserved.</span><span>Cari kos lebih mudah</span></div>
+    <div class="section-wrap footer-bottom"><span>© 2026 PintuKos</span></div>
   </footer>
 
   <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-dialog-title">

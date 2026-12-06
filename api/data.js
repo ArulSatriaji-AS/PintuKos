@@ -1,5 +1,16 @@
 import { getTursoClient, ensureDatabase } from './_turso.js';
 
+function addMonthsToDate(dateValue, months) {
+  const [year, month, day] = String(dateValue || '').split('-').map(Number);
+  if (!year || !month || !day) return '';
+  const targetMonth = month - 1 + Number(months);
+  const targetYear = year + Math.floor(targetMonth / 12);
+  const normalizedMonth = ((targetMonth % 12) + 12) % 12;
+  const lastDay = new Date(targetYear, normalizedMonth + 1, 0).getDate();
+  const result = new Date(targetYear, normalizedMonth, Math.min(day, lastDay));
+  return `${result.getFullYear()}-${String(result.getMonth() + 1).padStart(2, '0')}-${String(result.getDate()).padStart(2, '0')}`;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
 
@@ -55,7 +66,9 @@ export default async function handler(req, res) {
         kosName: b.kos_name,
         location: b.location,
         owner: b.owner_name,
-        startDate: b.start_date,
+        startDate: b.tanggal_masuk || b.start_date,
+        tanggal_masuk: b.tanggal_masuk || b.start_date,
+        tanggal_keluar: b.tanggal_keluar || '',
         months: Number(b.months),
         total: Number(b.total),
         status: b.status,
@@ -108,8 +121,8 @@ export default async function handler(req, res) {
         const { booking, userName } = body;
         await db.execute({
           sql: `INSERT INTO bookings
-            (id, invoice_id, user_email, user_name, kos_id, kos_name, location, owner_name, start_date, months, total, status, paid)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            (id, invoice_id, user_email, user_name, kos_id, kos_name, location, owner_name, start_date, tanggal_masuk, tanggal_keluar, months, total, status, paid)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           args: [
             booking.id,
             booking.invoiceId,
@@ -119,7 +132,9 @@ export default async function handler(req, res) {
             booking.kosName,
             booking.location,
             booking.owner,
-            booking.startDate,
+            booking.tanggal_masuk || booking.startDate,
+            booking.tanggal_masuk || booking.startDate,
+            booking.tanggal_keluar || addMonthsToDate(booking.tanggal_masuk || booking.startDate, booking.months),
             booking.months,
             booking.total,
             booking.status,
@@ -129,11 +144,22 @@ export default async function handler(req, res) {
         return res.status(201).json({ ok: true });
       }
 
-      if (action === 'pay-booking') {
-        const { bookingId } = body;
+      if (action === 'update-booking-duration') {
+        const { bookingId, months, tanggalMasuk, tanggalKeluar } = body;
         await db.execute({
-          sql: "UPDATE bookings SET paid = 1, status = 'Aktif / Lunas' WHERE id = ? AND user_email = ?",
-          args: [bookingId, email]
+          sql: `UPDATE bookings
+            SET months = ?, start_date = ?, tanggal_masuk = ?, tanggal_keluar = ?
+            WHERE id = ? AND user_email = ?`,
+          args: [months, tanggalMasuk, tanggalMasuk, tanggalKeluar, bookingId, email]
+        });
+        return res.status(200).json({ ok: true });
+      }
+
+      if (action === 'pay-booking') {
+        const { bookingId, months, tanggalMasuk, tanggalKeluar } = body;
+        await db.execute({
+          sql: "UPDATE bookings SET paid = 1, status = 'Aktif / Lunas', months = COALESCE(?, months), start_date = COALESCE(?, start_date), tanggal_masuk = COALESCE(?, tanggal_masuk), tanggal_keluar = COALESCE(?, tanggal_keluar) WHERE id = ? AND user_email = ?",
+          args: [months || null, tanggalMasuk || null, tanggalMasuk || null, tanggalKeluar || null, bookingId, email]
         });
         return res.status(200).json({ ok: true });
       }

@@ -154,10 +154,15 @@
     <section class="dash-panel section-wrap" id="panel-chat" hidden>
       <div class="page-head-row">
         <h2 class="page-title">Pesan</h2>
-        <span class="page-count-pill" id="chat-header-count">2 baru</span>
+        <span class="page-count-pill" id="chat-header-count">0 obrolan</span>
       </div>
 
-      <div class="chat-shell">
+      <div class="empty-state-card chat-empty-state" id="chat-empty-state">
+      <p>Belum ada obrolan</p>
+      <button class="btn-navy" type="button" data-tab-trigger="beranda">Cari Kos</button>
+      </div>
+
+      <div class="chat-shell" id="chat-shell" hidden>
         <aside class="chat-sidebar">
           <div class="chat-thread-list" id="chat-thread-list"></div>
         </aside>
@@ -171,10 +176,10 @@
                 </svg>
               </button>
               <div class="chat-owner-meta">
-                <div class="chat-avatar" id="chat-owner-avatar" aria-hidden="true">IR</div>
+                <div class="chat-avatar" id="chat-owner-avatar" aria-hidden="true"></div>
                 <div>
-                  <strong id="chat-owner-name">Ibu Ratna</strong>
-                  <small id="chat-kos-name">Pemilik Kost Sora</small>
+                  <strong id="chat-owner-name"></strong>
+                  <small id="chat-kos-name"></small>
                 </div>
               </div>
             </div>
