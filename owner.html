@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B245B">
+  <meta name="description" content="Dashboard pemilik kos PintuKos.">
+  <title>Dashboard Pemilik Kos — PintuKos</title>
+  <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="owner.css">
+  <script src="owner.js" defer></script>
+</head>
+<body class="owner-body">
+  <header class="owner-mobile-header">
+    <a class="owner-logo" href="#" id="owner-mobile-logo" aria-label="PintuKos"><img src="assets/Logo PintuKos.png" alt="PintuKos" width="172" height="52"></a>
+    <button class="owner-mobile-account" type="button" data-owner-tab="akun" aria-label="Buka akun"><span id="owner-mobile-initial">P</span></button>
+  </header>
+
+  <aside class="owner-sidebar" id="owner-sidebar" aria-label="Navigasi pemilik kos">
+    <div class="owner-sidebar-head">
+      <a class="owner-logo" href="#" id="owner-sidebar-logo" aria-label="PintuKos"><img src="assets/Logo PintuKos.png" alt="PintuKos" width="172" height="52"></a>
+      <button class="owner-sidebar-toggle" id="owner-sidebar-toggle" type="button" aria-label="Ciutkan menu" aria-expanded="true">‹</button>
+    </div>
+    <p class="owner-sidebar-caption">MENU PEMILIK</p>
+    <nav class="owner-side-nav" aria-label="Menu utama">
+      <button class="owner-nav-button is-active" type="button" data-owner-tab="ringkasan"><span aria-hidden="true">⌂</span><span class="owner-nav-label">Ringkasan</span></button>
+      <button class="owner-nav-button" type="button" data-owner-tab="kos"><span aria-hidden="true">▦</span><span class="owner-nav-label">Kos Saya</span></button>
+      <button class="owner-nav-button" type="button" data-owner-tab="penghuni"><span aria-hidden="true">♧</span><span class="owner-nav-label">Penghuni</span><span class="owner-nav-count" id="owner-booking-count">0</span></button>
+      <button class="owner-nav-button" type="button" data-owner-tab="chat"><span aria-hidden="true">▤</span><span class="owner-nav-label">Chat</span></button>
+      <button class="owner-nav-button" type="button" data-owner-tab="akun"><span aria-hidden="true">◉</span><span class="owner-nav-label">Akun</span></button>
+    </nav>
+    <div class="owner-sidebar-footer">
+      <span class="owner-sidebar-avatar" id="owner-sidebar-initial">P</span>
+      <span class="owner-sidebar-user"><strong id="owner-sidebar-name">Pemilik Kos</strong><small>Pemilik Kos</small></span>
+      <button class="owner-logout-icon" type="button" data-owner-logout aria-label="Keluar">⇥</button>
+    </div>
+  </aside>
+
+  <main class="owner-main">
+    <div class="owner-page-heading">
+      <div><p class="owner-eyebrow">RUANG KERJA PEMILIK</p><h1 id="owner-page-title">Ringkasan</h1><p id="owner-page-subtitle">Semua kabar kosmu, ada di sini.</p></div>
+      <button class="owner-button owner-button-primary owner-desktop-add" type="button" data-open-kos-form>＋ Tambah Kos Baru</button>
+    </div>
+
+    <section class="owner-panel" id="owner-panel-ringkasan" data-owner-panel="ringkasan">
+      <div class="owner-welcome-card">
+        <div><p class="owner-eyebrow">Halo, <span id="owner-greeting-name">Bapak / Ibu</span> 👋</p><h2>Yuk, cek kabar kos hari ini.</h2><p>Kelola kamar dan pengajuan sewa dengan lebih mudah.</p></div>
+        <button class="owner-button owner-button-light" type="button" data-open-kos-form>＋ Tambah Kos Baru</button>
+      </div>
+      <div class="owner-stats-grid">
+        <article class="owner-stat-card"><span class="owner-stat-icon owner-stat-icon-blue" aria-hidden="true">▦</span><span>Kamar kosong</span><strong id="owner-stat-empty-rooms">0</strong><small>kamar siap disewakan</small></article>
+        <article class="owner-stat-card"><span class="owner-stat-icon owner-stat-icon-orange" aria-hidden="true">♧</span><span>Pengajuan baru</span><strong id="owner-stat-new-bookings">0</strong><small>perlu dicek</small></article>
+        <article class="owner-stat-card"><span class="owner-stat-icon owner-stat-icon-green" aria-hidden="true">↗</span><span>Pemasukan bulan ini</span><strong id="owner-stat-income">Rp0</strong><small>dari pembayaran tercatat</small></article>
+      </div>
+      <section class="owner-content-card">
+        <div class="owner-card-heading"><div><h2>Pengingat</h2><p>Yang perlu diperhatikan dalam waktu dekat.</p></div><button class="owner-text-button" type="button" data-owner-tab="penghuni">Lihat penghuni</button></div>
+        <div id="owner-reminders" class="owner-reminder-list"></div>
+      </section>
+    </section>
+
+    <section class="owner-panel" id="owner-panel-kos" data-owner-panel="kos" hidden>
+      <div class="owner-section-toolbar"><div><h2>Kos Saya</h2><p>Atur kamar yang tersedia dan informasi kosmu.</p></div><button class="owner-button owner-button-primary" type="button" data-open-kos-form>＋ Tambah Kos Baru</button></div>
+      <div class="owner-property-list" id="owner-property-list"></div>
+    </section>
+
+    <section class="owner-panel" id="owner-panel-penghuni" data-owner-panel="penghuni" hidden>
+      <div class="owner-section-toolbar"><div><h2>Penghuni &amp; Pengajuan</h2><p>Lihat pengajuan baru dan sewa yang sedang berjalan.</p></div></div>
+      <div class="owner-filter-tabs" role="tablist" aria-label="Filter daftar penghuni">
+        <button class="is-active" type="button" data-booking-filter="baru" role="tab" aria-selected="true">Pengajuan Baru <span id="owner-filter-new-count">0</span></button>
+        <button type="button" data-booking-filter="aktif" role="tab" aria-selected="false">Penghuni Aktif</button>
+      </div>
+      <div class="owner-booking-list" id="owner-booking-list"></div>
+    </section>
+
+    <section class="owner-panel" id="owner-panel-chat" data-owner-panel="chat" hidden>
+      <div class="owner-section-toolbar"><div><h2>Pesan</h2><p>Balas pertanyaan calon penghuni dengan cepat.</p></div></div>
+      <div class="owner-chat-layout"><aside class="owner-chat-list" id="owner-chat-list" aria-label="Daftar obrolan"></aside><section class="owner-chat-room" id="owner-chat-room" aria-label="Ruang obrolan"></section></div>
+    </section>
+
+    <section class="owner-panel" id="owner-panel-akun" data-owner-panel="akun" hidden>
+      <div class="owner-section-toolbar"><div><h2>Akun Saya</h2><p>Periksa profil dan atur rekening penerima sewa.</p></div></div>
+      <div class="owner-account-grid">
+        <article class="owner-content-card owner-profile-card"><span class="owner-profile-avatar" id="owner-profile-initial">P</span><div><h3 id="owner-profile-name">Pemilik Kos</h3><p id="owner-profile-email">-</p><span class="owner-role-badge">Pemilik Kos</span></div></article>
+        <form class="owner-content-card owner-payment-form" id="owner-payment-form">
+          <h3>Rekening penerima sewa</h3><p>Isi nomor rekening atau e-wallet yang biasa dipakai menerima pembayaran.</p>
+          <label for="owner-payment-details">Nomor rekening / e-wallet</label><input id="owner-payment-details" name="paymentDetails" type="text" placeholder="Contoh: BCA 1234567890 a.n. Nama Anda" autocomplete="off">
+          <button class="owner-button owner-button-primary" type="submit">Simpan Data Pembayaran</button>
+          <p class="owner-form-feedback" id="owner-payment-feedback" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+      <button class="owner-button owner-button-logout" type="button" data-owner-logout>Keluar dari Akun</button>
+    </section>
+  </main>
+
+  <nav class="owner-mobile-nav" aria-label="Menu bawah">
+    <button class="is-active" type="button" data-owner-tab="ringkasan"><span aria-hidden="true">⌂</span><small>Ringkasan</small></button>
+    <button type="button" data-owner-tab="kos"><span aria-hidden="true">▦</span><small>Kos Saya</small></button>
+    <button type="button" data-owner-tab="penghuni"><span aria-hidden="true">♧</span><small>Penghuni</small></button>
+    <button type="button" data-owner-tab="chat"><span aria-hidden="true">▤</span><small>Chat</small></button>
+    <button type="button" data-owner-tab="akun"><span aria-hidden="true">◉</span><small>Akun</small></button>
+  </nav>
+
+  <dialog class="owner-dialog" id="owner-kos-dialog" aria-labelledby="owner-kos-dialog-title">
+    <form id="owner-kos-form">
+      <div class="owner-dialog-heading"><div><p class="owner-eyebrow">DATA PROPERTI</p><h2 id="owner-kos-dialog-title">Tambah kos baru</h2></div><button class="owner-dialog-close" type="button" id="owner-close-kos-dialog" aria-label="Tutup">×</button></div>
+      <label for="owner-kos-name">Nama kos</label><input id="owner-kos-name" name="name" type="text" placeholder="Contoh: Kos Melati" required maxlength="80">
+      <label for="owner-kos-type">Tipe penghuni</label><select id="owner-kos-type" name="type" required><option value="Putra">Putra</option><option value="Putri">Putri</option><option value="Campur">Campur</option></select>
+      <label for="owner-kos-address">Alamat lengkap</label><textarea id="owner-kos-address" name="address" rows="3" placeholder="Nama jalan, area, kota" required maxlength="220"></textarea>
+      <div class="owner-form-two-columns">
+        <div><label for="owner-kos-price">Harga per bulan (Rp)</label><input id="owner-kos-price" name="price" type="number" min="1" step="1000" placeholder="1500000" required></div>
+        <div><label for="owner-kos-rooms">Jumlah kamar</label><input id="owner-kos-rooms" name="rooms" type="number" min="1" max="500" step="1" placeholder="10" required></div>
+      </div>
+      <label for="owner-kos-amenities">Fasilitas</label><input id="owner-kos-amenities" name="amenities" type="text" placeholder="Wi-Fi, parkir motor, dapur bersama">
+      <p class="owner-dialog-feedback" id="owner-kos-feedback" role="status" aria-live="polite" hidden></p>
+      <div class="owner-dialog-actions"><button class="owner-button owner-button-secondary" type="button" id="owner-cancel-kos-dialog">Batal</button><button class="owner-button owner-button-primary" type="submit">Simpan Kos</button></div>
+    </form>
+  </dialog>
+  <div class="owner-toast" id="owner-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

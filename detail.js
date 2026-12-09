@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: '', name: 'Admin PintuKos' };
   const FAVORITES_KEY = 'pintukos_favorites';
   const USER_KEY = 'pintukos_user';
   const BOOKINGS_KEY = 'pintukos_bookings';
@@ -507,6 +508,8 @@
       kosName: activeKos.name,
       location: activeKos.location,
       owner: activeKos.owner,
+      tenantName: currentUser?.name || 'Calon penghuni',
+      tenantEmail: currentUser?.email || '',
       startDate: payload.startDate,
       tanggal_masuk: payload.startDate,
       tanggal_keluar: addMonthsToDate(payload.startDate, payload.months),
@@ -607,46 +610,17 @@
   });
 
   const detailGoogleBtn = document.querySelector('#detail-google-login-btn');
-  detailGoogleBtn.addEventListener('click', async () => {
+  detailGoogleBtn.addEventListener('click', () => {
     clearAuthFeedback();
-    const labelSpan = detailGoogleBtn.querySelector('span');
     const role = authRoleInput.value;
-    detailGoogleBtn.disabled = true;
-    if (labelSpan) labelSpan.textContent = 'Menghubungkan Google...';
-
+    const user = { name: 'Satriaji', email: 'satriaji.google@gmail.com', role, provider: 'local' };
     try {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'google',
-          name: 'Satriaji',
-          email: 'satriaji.google@gmail.com',
-          role
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.ok && data.user) {
-        await finalizeLogin(data.user);
-      } else {
-        await finalizeLogin({
-          name: 'Satriaji',
-          email: 'satriaji.google@gmail.com',
-          role,
-          provider: 'google'
-        });
-      }
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
     } catch (_) {
-      await finalizeLogin({
-        name: 'Satriaji',
-        email: 'satriaji.google@gmail.com',
-        role,
-        provider: 'google'
-      });
-    } finally {
-      detailGoogleBtn.disabled = false;
-      if (labelSpan) labelSpan.textContent = 'Lanjutkan dengan Google';
+      showAuthFeedback('Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.');
+      return;
     }
+    window.location.href = role === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html';
   });
 
   authSwitchEl.addEventListener('click', (e) => {
@@ -680,40 +654,23 @@
       ? regNameInput.value.trim()
       : email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-    const prevText = authSubmitBtn.textContent;
-    authSubmitBtn.disabled = true;
-    authSubmitBtn.textContent = 'Memproses...';
+    const isAdminLogin = mode === 'login'
+      && ADMIN_CONFIG.password.length > 0
+      && email.toLowerCase() === ADMIN_CONFIG.email
+      && password === ADMIN_CONFIG.password;
+    const user = isAdminLogin
+      ? { name: ADMIN_CONFIG.name, email: ADMIN_CONFIG.email, role: 'Admin', provider: 'local' }
+      : { name: fallbackName || (role === 'Pemilik Kos' ? 'Pemilik Kos' : 'Pencari Kos'), email, role, provider: 'local' };
 
     try {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: mode,
-          name: fallbackName,
-          email,
-          password,
-          role
-        })
-      });
-
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          showAuthFeedback(data.message || 'Gagal masuk ke akun.');
-          return;
-        }
-        await finalizeLogin(data.user);
-      } else {
-        await finalizeLogin({ name: fallbackName || 'Pencari Kos', email, role, provider: 'email' });
-      }
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
     } catch (_) {
-      await finalizeLogin({ name: fallbackName || 'Pencari Kos', email, role, provider: 'email' });
-    } finally {
-      authSubmitBtn.disabled = false;
-      authSubmitBtn.textContent = prevText;
+      showAuthFeedback('Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.');
+      return;
     }
+    window.location.href = isAdminLogin
+      ? 'admin.html'
+      : (role === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html');
   });
 
   loadState();

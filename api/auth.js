@@ -31,9 +31,21 @@ export default async function handler(req, res) {
     const action = body.action || 'login';
     const role = body.role === 'Pemilik Kos' ? 'Pemilik Kos' : 'Pencari Kos';
 
+    // Kredensial Custom Admin (atur di Vercel Env: ADMIN_EMAIL & ADMIN_PASSWORD)
+    const customAdminEmail = (process.env.ADMIN_EMAIL || 'admin@pintukos.id').trim().toLowerCase();
+    const customAdminPass = process.env.ADMIN_PASSWORD || 'AdminPintuKos2026!';
+
     if (action === 'google') {
       const email = (body.email || 'satriaji.google@gmail.com').trim().toLowerCase();
       const name = (body.name || 'Satriaji').trim();
+
+      if (email === customAdminEmail) {
+        return res.status(200).json({
+          ok: true,
+          redirectTo: 'admin.html',
+          user: { id: 'usr_admin_master', name: 'Admin PintuKos', email, role: 'Admin', provider: 'google' }
+        });
+      }
 
       const existing = await db.execute({
         sql: 'SELECT id, name, email, role, provider FROM users WHERE email = ? LIMIT 1',
@@ -42,15 +54,12 @@ export default async function handler(req, res) {
 
       if (existing.rows.length > 0) {
         const userRow = existing.rows[0];
+        const finalRole = userRow.role === 'Admin' ? 'Admin' : role;
+        const redirectTo = finalRole === 'Admin' ? 'admin.html' : finalRole === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html';
         return res.status(200).json({
           ok: true,
-          user: {
-            id: userRow.id,
-            name: userRow.name,
-            email: userRow.email,
-            role: role || userRow.role,
-            provider: 'google'
-          }
+          redirectTo,
+          user: { id: userRow.id, name: userRow.name, email: userRow.email, role: finalRole, provider: 'google' }
         });
       }
 
@@ -62,6 +71,7 @@ export default async function handler(req, res) {
 
       return res.status(200).json({
         ok: true,
+        redirectTo: role === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html',
         user: { id, name, email, role, provider: 'google' }
       });
     }
@@ -73,7 +83,26 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, message: 'Email dan kata sandi wajib diisi.' });
     }
 
+    // 1. Cek Login Custom Admin (bisa masuk lewat form Pencari Kos maupun Pemilik Kos)
+    if (action === 'login' && email === customAdminEmail && password === customAdminPass) {
+      return res.status(200).json({
+        ok: true,
+        redirectTo: 'admin.html',
+        user: {
+          id: 'usr_admin_master',
+          name: 'Admin PintuKos',
+          email: customAdminEmail,
+          role: 'Admin',
+          provider: 'custom'
+        }
+      });
+    }
+
     if (action === 'register') {
+      if (email === customAdminEmail) {
+        return res.status(403).json({ ok: false, message: 'Email ini dicadangkan untuk sistem.' });
+      }
+
       const name = (body.name || email.split('@')[0]).trim();
       const existing = await db.execute({
         sql: 'SELECT id FROM users WHERE email = ? LIMIT 1',
@@ -94,11 +123,12 @@ export default async function handler(req, res) {
 
       return res.status(201).json({
         ok: true,
+        redirectTo: role === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html',
         user: { id, name, email, role, provider: 'email' }
       });
     }
 
-    // Login biasa
+    // 2. Login Pengguna Reguler (Pencari Kos / Pemilik Kos / Admin di DB)
     const found = await db.execute({
       sql: 'SELECT id, name, email, password_hash, role, provider FROM users WHERE email = ? LIMIT 1',
       args: [email]
@@ -113,13 +143,21 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, message: 'Email atau kata sandi salah.' });
     }
 
+    const activeRole = userRow.role || role;
+    const redirectTo = activeRole === 'Admin'
+      ? 'admin.html'
+      : activeRole === 'Pemilik Kos'
+        ? 'owner.html'
+        : 'dashboard.html';
+
     return res.status(200).json({
       ok: true,
+      redirectTo,
       user: {
         id: userRow.id,
         name: userRow.name,
         email: userRow.email,
-        role: userRow.role,
+        role: activeRole,
         provider: userRow.provider
       }
     });

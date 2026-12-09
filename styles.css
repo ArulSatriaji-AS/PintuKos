@@ -605,3 +605,34 @@ h1, h2, h3, p { margin-top: 0; }
     display: none;
   }
 }
+
+@media (max-width: 767px) {
+  .mobile-carousel[data-loop-carousel="true"] {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding: 8px 11vw 14px;
+    scroll-snap-type: x mandatory;
+  }
+  .mobile-carousel[data-loop-carousel="true"] > .advantage-card,
+  .mobile-carousel[data-loop-carousel="true"] > .tip-card {
+    flex: 0 0 78vw;
+    max-width: none;
+    scroll-snap-align: center;
+    opacity: .75;
+    transform: scale(.93);
+    transition: opacity .3s ease, transform .3s var(--ease);
+  }
+  .mobile-carousel[data-loop-carousel="true"] > .is-carousel-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .mobile-carousel[data-loop-carousel="true"] > .advantage-card:hover,
+  .mobile-carousel[data-loop-carousel="true"] > .tip-card:hover {
+    transform: scale(.93);
+  }
+  .mobile-carousel[data-loop-carousel="true"] > .is-carousel-active:hover {
+    transform: scale(1);
+  }
+}

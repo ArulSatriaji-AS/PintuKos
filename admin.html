@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B245B">
+  <title>Admin — PintuKos</title>
+  <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #F4F6F9; color: #0B245B; font-family: Inter, Poppins, 'Segoe UI', sans-serif; }
+    main { width: min(100%, 520px); padding: 36px; border: 1px solid #E4EAF1; border-radius: 22px; background: #fff; box-shadow: 0 18px 48px rgba(11,36,91,.1); }
+    img { width: 150px; height: auto; margin-bottom: 28px; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { color: #637388; line-height: 1.6; }
+    button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; color: #fff; background: #0B245B; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #637388; }
+    @media (max-width: 520px) { main { padding: 25px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="assets/Logo PintuKos.png" alt="PintuKos">
+    <p>HALAMAN ADMIN</p>
+    <h1 id="admin-greeting">Selamat datang</h1>
+    <p>Anda berhasil masuk sebagai Admin PintuKos. Halaman ini menjadi titik masuk Admin untuk pengelolaan selanjutnya.</p>
+    <button type="button" id="admin-logout">Keluar</button>
+  </main>
+  <script>
+    (() => {
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('pintukos_user') || 'null'); } catch (_) {}
+      if (!user || user.role !== 'Admin') {
+        window.location.replace('index.html');
+        return;
+      }
+      document.querySelector('#admin-greeting').textContent = `Halo, ${user.name || 'Admin PintuKos'}`;
+      document.querySelector('#admin-logout').addEventListener('click', () => {
+        localStorage.removeItem('pintukos_user');
+        window.location.href = 'index.html';
+      });
+    })();
+  </script>
+</body>
+</html>

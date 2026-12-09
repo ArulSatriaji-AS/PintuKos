@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: '', name: 'Admin PintuKos' };
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
   const menuToggle = document.querySelector('.menu-toggle');
@@ -221,7 +222,7 @@
         title: 'Masuk sebagai Pencari Kos',
         subtitle: 'Masuk dengan email dan kata sandi untuk mengajukan sewa atau chat pemilik kos.',
         buttonText: 'Masuk sebagai Pencari Kos',
-        googleText: 'Lanjutkan dengan Google',
+        googleText: 'Masuk sebagai akun demo',
         hintPrefix: 'Belum punya akun pencari kos?',
         hintAction: 'Daftar sekarang'
       },
@@ -230,7 +231,7 @@
         title: 'Masuk sebagai Pemilik Kos',
         subtitle: 'Kelola kamar, perbarui harga, dan balas pesan calon penghuni.',
         buttonText: 'Masuk sebagai Pemilik Kos',
-        googleText: 'Lanjutkan dengan Google',
+        googleText: 'Masuk sebagai akun demo',
         hintPrefix: 'Belum punya akun pemilik kos?',
         hintAction: 'Daftar sekarang'
       }
@@ -241,7 +242,7 @@
         title: 'Buat Akun Pencari Kos',
         subtitle: 'Daftar gratis untuk menyimpan wishlist dan mengajukan sewa kos.',
         buttonText: 'Daftar Sekarang',
-        googleText: 'Daftar dengan Google',
+        googleText: 'Masuk sebagai akun demo',
         hintPrefix: 'Sudah punya akun pencari kos?',
         hintAction: 'Masuk sekarang'
       },
@@ -250,7 +251,7 @@
         title: 'Buat Akun Pemilik Kos',
         subtitle: 'Daftarkan properti kosmu agar mudah ditemukan calon penghuni.',
         buttonText: 'Daftar Pemilik Kos',
-        googleText: 'Daftar dengan Google',
+        googleText: 'Masuk sebagai akun demo',
         hintPrefix: 'Sudah punya akun pemilik kos?',
         hintAction: 'Masuk sekarang'
       }
@@ -362,36 +363,40 @@
       ? registerNameInput.value.trim()
       : email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-    if (role === 'Pencari Kos') {
-      try {
-        window.localStorage.setItem(USER_KEY, JSON.stringify({ name: fullName || 'Pencari Kos', email, role }));
-      } catch (_) {}
-      const targetUrl = selectedKosIdForAuth
-        ? `dashboard.html?kos=${encodeURIComponent(selectedKosIdForAuth)}`
-        : 'dashboard.html';
-      window.location.href = targetUrl;
+    const isAdminLogin = mode === 'login'
+      && ADMIN_CONFIG.password.length > 0
+      && email.toLowerCase() === ADMIN_CONFIG.email
+      && authPasswordInput.value === ADMIN_CONFIG.password;
+    const user = isAdminLogin
+      ? { name: ADMIN_CONFIG.name, email: ADMIN_CONFIG.email, role: 'Admin' }
+      : { name: fullName || (role === 'Pemilik Kos' ? 'Pemilik Kos' : 'Pencari Kos'), email, role };
+
+    try {
+      window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch (_) {
+      loginFeedback.textContent = 'Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.';
+      loginFeedback.hidden = false;
       return;
     }
 
-    loginFeedback.textContent = mode === 'register'
-      ? `Pendaftaran Pemilik Kos atas nama ${fullName} (${email}) siap diproses.`
-      : `Login Pemilik Kos (${email}) berhasil diverifikasi.`;
-    loginFeedback.hidden = false;
+    window.location.href = isAdminLogin
+      ? 'admin.html'
+      : (role === 'Pemilik Kos' ? 'owner.html' : (selectedKosIdForAuth
+        ? `dashboard.html?kos=${encodeURIComponent(selectedKosIdForAuth)}`
+        : 'dashboard.html'));
   });
 
   document.querySelector('#google-login-btn').addEventListener('click', () => {
-    if (currentRole === 'Pencari Kos') {
-      try {
-        window.localStorage.setItem(USER_KEY, JSON.stringify({ name: 'Satriaji', email: 'satriaji@email.com', role: 'Pencari Kos' }));
-      } catch (_) {}
-      const targetUrl = selectedKosIdForAuth
-        ? `dashboard.html?kos=${encodeURIComponent(selectedKosIdForAuth)}`
-        : 'dashboard.html';
-      window.location.href = targetUrl;
+    const role = currentRole;
+    const user = { name: 'Satriaji', email: 'satriaji@email.com', role };
+    try {
+      window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } catch (_) {
+      loginFeedback.textContent = 'Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.';
+      loginFeedback.hidden = false;
       return;
     }
-    loginFeedback.textContent = 'Mengarahkan ke autentikasi Google Pemilik Kos...';
-    loginFeedback.hidden = false;
+    window.location.href = role === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html';
   });
 
   function initMobileCarousel(carousel) {
@@ -399,21 +404,50 @@
     const dotsContainer = document.querySelector(`[data-dots-for="${id}"]`);
     if (!dotsContainer) return null;
 
+    const isLoopCarousel = carousel.dataset.loopCarousel === 'true';
     let activeIndex = 0;
     let isInView = false;
     let isTouching = false;
     let slideInterval = null;
     let resumeTimeout = null;
     let scrollSyncRaf = null;
+    let scrollEndTimer = null;
+
+    function isMobileViewport() {
+      return window.innerWidth < (isLoopCarousel ? 768 : 640);
+    }
 
     function getVisibleItems() {
+      return [...carousel.children].filter((item) => !item.hidden && !item.hasAttribute('data-carousel-clone'));
+    }
+
+    function getRenderedItems() {
       return [...carousel.children].filter((item) => !item.hidden);
+    }
+
+    function updateLoopClones() {
+      if (!isLoopCarousel) return;
+
+      carousel.querySelectorAll('[data-carousel-clone]').forEach((clone) => clone.remove());
+      const items = getVisibleItems();
+      if (!isMobileViewport() || items.length <= 1) return;
+
+      const firstClone = items[0].cloneNode(true);
+      const lastClone = items[items.length - 1].cloneNode(true);
+      [firstClone, lastClone].forEach((clone) => {
+        clone.removeAttribute('id');
+        clone.classList.remove('reveal', 'is-visible');
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('data-carousel-clone', '');
+      });
+      carousel.prepend(lastClone);
+      carousel.append(firstClone);
     }
 
     function getTargetScrollLeft(item) {
       const rawLeft = item.offsetLeft - (carousel.clientWidth - item.offsetWidth) / 2;
       const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
-      return Math.max(0, Math.min(maxScroll, rawLeft));
+      return isLoopCarousel ? Math.max(0, rawLeft) : Math.max(0, Math.min(maxScroll, rawLeft));
     }
 
     function updateDotsState() {
@@ -423,41 +457,94 @@
         dot.classList.toggle('is-active', isActive);
         dot.setAttribute('aria-current', isActive ? 'true' : 'false');
       });
+      updateCardState();
+    }
+
+    function updateCardState() {
+      const renderedItems = getRenderedItems();
+      if (renderedItems.length === 0) return;
+
+      const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
+      let closestItem = renderedItems[0];
+      let minDistance = Infinity;
+      renderedItems.forEach((item) => {
+        const distance = Math.abs(item.offsetLeft + item.offsetWidth / 2 - viewportCenter);
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestItem = item;
+        }
+      });
+      renderedItems.forEach((item) => item.classList.toggle('is-carousel-active', item === closestItem));
     }
 
     function syncActiveFromScroll() {
+      const renderedItems = getRenderedItems();
       const items = getVisibleItems();
-      if (items.length === 0) return;
+      if (items.length === 0 || renderedItems.length === 0) return;
 
       const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
-      let closestIndex = 0;
+      let closestRenderedIndex = 0;
       let minDistance = Infinity;
 
-      items.forEach((item, idx) => {
+      renderedItems.forEach((item, idx) => {
         const itemCenter = item.offsetLeft + item.offsetWidth / 2;
         const distance = Math.abs(itemCenter - viewportCenter);
         if (distance < minDistance) {
           minDistance = distance;
-          closestIndex = idx;
+          closestRenderedIndex = idx;
         }
       });
 
+      const closestIndex = isLoopCarousel
+        ? (closestRenderedIndex === 0 ? items.length - 1 : (closestRenderedIndex === items.length + 1 ? 0 : closestRenderedIndex - 1))
+        : closestRenderedIndex;
       if (closestIndex !== activeIndex) {
         activeIndex = closestIndex;
         updateDotsState();
-      }
+      } else updateCardState();
     }
 
     function goToSlide(index, smooth = true) {
       const items = getVisibleItems();
       if (items.length === 0) return;
 
-      activeIndex = ((index % items.length) + items.length) % items.length;
+      const previousIndex = activeIndex;
+      const targetIndex = ((index % items.length) + items.length) % items.length;
+      activeIndex = targetIndex;
+      let targetItem = items[activeIndex];
+      if (isLoopCarousel) {
+        const renderedItems = getRenderedItems();
+        let renderedIndex = activeIndex + 1;
+        if (previousIndex === items.length - 1 && targetIndex === 0) renderedIndex = items.length + 1;
+        else if (previousIndex === 0 && targetIndex === items.length - 1) renderedIndex = 0;
+        targetItem = renderedItems[renderedIndex] || targetItem;
+      }
       carousel.scrollTo({
-        left: getTargetScrollLeft(items[activeIndex]),
+        left: getTargetScrollLeft(targetItem),
         behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto'
       });
       updateDotsState();
+    }
+
+    function settleLoopPosition() {
+      if (!isLoopCarousel || !isMobileViewport()) return;
+
+      const renderedItems = getRenderedItems();
+      const items = getVisibleItems();
+      if (items.length <= 1 || renderedItems.length <= items.length) return;
+
+      const viewportCenter = carousel.scrollLeft + carousel.clientWidth / 2;
+      const closestRenderedIndex = renderedItems.reduce((closest, item, idx) => {
+        const currentDistance = Math.abs(item.offsetLeft + item.offsetWidth / 2 - viewportCenter);
+        const closestItem = renderedItems[closest];
+        const closestDistance = Math.abs(closestItem.offsetLeft + closestItem.offsetWidth / 2 - viewportCenter);
+        return currentDistance < closestDistance ? idx : closest;
+      }, 0);
+
+      if (closestRenderedIndex === 0 || closestRenderedIndex === renderedItems.length - 1) {
+        const originalIndex = closestRenderedIndex === 0 ? items.length : 1;
+        carousel.scrollTo({ left: getTargetScrollLeft(renderedItems[originalIndex]), behavior: 'auto' });
+      }
     }
 
     function stopAutoSlide() {
@@ -469,16 +556,16 @@
 
     function startAutoSlide() {
       stopAutoSlide();
-      if (reducedMotion.matches || window.innerWidth >= 640 || !isInView || isTouching) return;
+      if (reducedMotion.matches || !isMobileViewport() || !isInView || isTouching) return;
 
       const items = getVisibleItems();
       if (items.length <= 1) return;
 
       slideInterval = window.setInterval(() => {
-        if (window.innerWidth >= 640 || !isInView || isTouching || isVerticalScrolling || document.hidden) return;
+        if (!isMobileViewport() || !isInView || isTouching || isVerticalScrolling || document.hidden) return;
         const currentItems = getVisibleItems();
         if (currentItems.length <= 1) return;
-        goToSlide((activeIndex + 1) % currentItems.length, true);
+        goToSlide(activeIndex + 1, true);
       }, 3500);
     }
 
@@ -521,11 +608,15 @@
     }
 
     function refresh() {
+      updateLoopClones();
       buildDots();
-      if (window.innerWidth < 640) {
-        carousel.scrollTo({ left: 0, behavior: 'auto' });
-        activeIndex = 0;
-        updateDotsState();
+      if (isMobileViewport()) {
+        if (isLoopCarousel) goToSlide(0, false);
+        else {
+          carousel.scrollTo({ left: 0, behavior: 'auto' });
+          activeIndex = 0;
+          updateDotsState();
+        }
         startAutoSlide();
       } else {
         stopAutoSlide();
@@ -533,10 +624,15 @@
     }
 
     carousel.addEventListener('scroll', () => {
-      if (window.innerWidth >= 640) return;
+      if (!isMobileViewport()) return;
       if (scrollSyncRaf) window.cancelAnimationFrame(scrollSyncRaf);
       scrollSyncRaf = window.requestAnimationFrame(syncActiveFromScroll);
+      if (isLoopCarousel) {
+        window.clearTimeout(scrollEndTimer);
+        scrollEndTimer = window.setTimeout(settleLoopPosition, 140);
+      }
     }, { passive: true });
+    if ('onscrollend' in carousel) carousel.addEventListener('scrollend', settleLoopPosition, { passive: true });
 
     carousel.addEventListener('touchstart', handleTouchStart, { passive: true });
     carousel.addEventListener('pointerdown', handleTouchStart, { passive: true });
@@ -557,8 +653,7 @@
     }
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 640) stopAutoSlide();
-      else startAutoSlide();
+      refresh();
     }, { passive: true });
 
     document.addEventListener('visibilitychange', () => {
