@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: '', name: 'Admin PintuKos' };
+  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: 'Admin123!', name: 'Admin PintuKos' };
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
   const menuToggle = document.querySelector('.menu-toggle');
@@ -35,6 +35,18 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const FAVORITES_KEY = 'pintukos_favorites';
   const USER_KEY = 'pintukos_user';
+  const USERS_KEY = 'pintukos_users';
+
+  function saveUserAndAccount(user) {
+    const accounts = JSON.parse(window.localStorage.getItem(USERS_KEY) || '[]');
+    const normalizedEmail = String(user.email || '').trim().toLowerCase();
+    const account = { name: user.name, email: normalizedEmail, role: user.role, provider: user.provider || 'local' };
+    const index = accounts.findIndex((item) => String(item.email || '').toLowerCase() === normalizedEmail);
+    if (index >= 0) accounts[index] = { ...accounts[index], ...account };
+    else accounts.push(account);
+    window.localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+    window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+  }
 
   let favorites = new Set();
   let showFavoritesOnly = false;
@@ -372,7 +384,7 @@
       : { name: fullName || (role === 'Pemilik Kos' ? 'Pemilik Kos' : 'Pencari Kos'), email, role };
 
     try {
-      window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+      saveUserAndAccount(user);
     } catch (_) {
       loginFeedback.textContent = 'Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.';
       loginFeedback.hidden = false;
@@ -390,7 +402,7 @@
     const role = currentRole;
     const user = { name: 'Satriaji', email: 'satriaji@email.com', role };
     try {
-      window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+      saveUserAndAccount(user);
     } catch (_) {
       loginFeedback.textContent = 'Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.';
       loginFeedback.hidden = false;

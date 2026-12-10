@@ -1916,7 +1916,7 @@ body.is-logged-in .auth-notice-card {
     gap: 10px;
     min-width: 0;
     text-decoration: none;
-    color: var(--deep-navy);
+    color: var(--surface);
   }
   body.sidebar-collapsed .sidebar-brand {
     justify-content: center;
@@ -1948,13 +1948,30 @@ body.is-logged-in .auth-notice-card {
     object-fit: contain;
     flex: 0 0 auto;
   }
+  .sidebar-logo-full {
+    width: 150px;
+    height: 38px;
+    object-fit: contain;
+    object-position: left center;
+    flex: 0 0 auto;
+  }
+  .sidebar-logo-icon {
+    display: none;
+  }
   .sidebar-brand-text {
     font-family: var(--display);
     font-size: 1.3rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
-    color: var(--deep-navy);
+    color: var(--surface);
+  }
+  body.sidebar-collapsed .sidebar-logo-full,
+  body.sidebar-collapsed .sidebar-brand-text {
+    display: none;
+  }
+  body.sidebar-collapsed .sidebar-logo-icon {
+    display: block;
   }
   .sidebar-toggle-btn {
     width: 32px;
@@ -1975,10 +1992,6 @@ body.is-logged-in .auth-notice-card {
   .sidebar-toggle-btn svg {
     width: 16px;
     height: 16px;
-    transition: transform 0.2s ease;
-  }
-  body.sidebar-collapsed .sidebar-toggle-btn svg {
-    transform: rotate(180deg);
   }
 
   .sidebar-nav {

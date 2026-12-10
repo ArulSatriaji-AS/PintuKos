@@ -1,9 +1,11 @@
 (() => {
   'use strict';
 
-  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: '', name: 'Admin PintuKos' };
+  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: 'Admin123!', name: 'Admin PintuKos' };
   const FAVORITES_KEY = 'pintukos_favorites';
   const USER_KEY = 'pintukos_user';
+  const USERS_KEY = 'pintukos_users';
+  const SIDEBAR_COLLAPSED_KEY = 'pintukos_sidebar_collapsed';
   const BOOKINGS_KEY = 'pintukos_bookings';
   const CHATS_KEY = 'pintukos_chats';
   const CHATS_USER_KEY = 'pintukos_chats_user';
@@ -228,7 +230,19 @@
         localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
         localStorage.setItem(CHATS_USER_KEY, currentUser.email);
       }
+
     } catch (_) {}
+  }
+
+  function saveUserAndAccount(user) {
+    const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    const normalizedEmail = String(user.email || '').trim().toLowerCase();
+    const account = { name: user.name, email: normalizedEmail, role: user.role, provider: user.provider || 'local' };
+    const index = accounts.findIndex((item) => String(item.email || '').toLowerCase() === normalizedEmail);
+    if (index >= 0) accounts[index] = { ...accounts[index], ...account };
+    else accounts.push(account);
+    localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
   }
 
   async function syncFromTurso() {
@@ -309,6 +323,7 @@
 
   function setSidebarCollapsed(collapsed) {
     document.body.classList.toggle('sidebar-collapsed', collapsed);
+    try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed)); } catch (_) {}
     if (sidebarToggleBtn) {
       sidebarToggleBtn.setAttribute('aria-expanded', String(!collapsed));
     }
@@ -316,6 +331,11 @@
       sidebarBrandBtn.title = collapsed ? 'Buka Sidebar' : 'PintuKos';
       sidebarBrandBtn.setAttribute('aria-label', collapsed ? 'Buka Sidebar' : 'PintuKos');
     }
+  }
+  try {
+    setSidebarCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true');
+  } catch (_) {
+    setSidebarCollapsed(false);
   }
 
   if (sidebarToggleBtn) {
@@ -1249,7 +1269,7 @@
 
   async function finalizeLogin(userObj) {
     currentUser = userObj;
-    try { localStorage.setItem(USER_KEY, JSON.stringify(currentUser)); } catch (_) {}
+    try { saveUserAndAccount(currentUser); } catch (_) {}
     try {
       chats = localStorage.getItem(CHATS_USER_KEY) === currentUser.email
         ? getStoredChats(JSON.parse(localStorage.getItem(CHATS_KEY) || 'null'))
@@ -1306,7 +1326,7 @@
     const user = { name: 'Satriaji', email: 'satriaji.google@gmail.com', role, provider: 'local' };
     if (role === 'Pemilik Kos') {
       try {
-        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        saveUserAndAccount(user);
       } catch (_) {
         showAuthFeedback('Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.');
         return;
@@ -1358,7 +1378,7 @@
 
     if (role === 'Pemilik Kos' || isAdminLogin) {
       try {
-        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        saveUserAndAccount(user);
       } catch (_) {
         showAuthFeedback('Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.');
         return;

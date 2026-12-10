@@ -1,11 +1,14 @@
 (() => {
   'use strict';
 
+  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: 'Admin123!', name: 'Admin PintuKos' };
   const USER_KEY = 'pintukos_user';
+  const USERS_KEY = 'pintukos_users';
   const KOS_KEY = 'pintukos_kos_list';
   const BOOKINGS_KEY = 'pintukos_bookings';
   const CHATS_KEY = 'pintukos_chats';
-  const COLLAPSED_KEY = 'pintukos_owner_sidebar_collapsed';
+  const COLLAPSED_KEY = 'pintukos_sidebar_collapsed';
+  const LEGACY_COLLAPSED_KEY = 'pintukos_owner_sidebar_collapsed';
   const PROFILE_KEY = 'pintukos_owner_profile_';
   const user = readStoredUser();
 
@@ -13,6 +16,16 @@
     window.location.replace(user?.role === 'Admin' ? 'admin.html' : 'index.html');
     return;
   }
+
+  try {
+    const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    const normalizedEmail = String(user.email || '').trim().toLowerCase();
+    const account = { name: user.name, email: normalizedEmail, role: user.role, provider: user.provider || 'local' };
+    const index = accounts.findIndex((item) => String(item.email || '').toLowerCase() === normalizedEmail);
+    if (index >= 0) accounts[index] = { ...accounts[index], ...account };
+    else accounts.push(account);
+    localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+  } catch (_) {}
 
   const toast = document.querySelector('#owner-toast');
   const kosDialog = document.querySelector('#owner-kos-dialog');
@@ -516,13 +529,21 @@
 
   const sidebarToggle = document.querySelector('#owner-sidebar-toggle');
   try {
-    if (localStorage.getItem(COLLAPSED_KEY) === 'true') document.body.classList.add('owner-sidebar-collapsed');
+    const savedCollapsed = localStorage.getItem(COLLAPSED_KEY);
+    if (savedCollapsed === null) {
+      const legacyCollapsed = localStorage.getItem(LEGACY_COLLAPSED_KEY);
+      if (legacyCollapsed !== null) localStorage.setItem(COLLAPSED_KEY, legacyCollapsed);
+    }
+    document.body.classList.toggle('owner-sidebar-collapsed', localStorage.getItem(COLLAPSED_KEY) === 'true');
   } catch (_) {}
   sidebarToggle.addEventListener('click', () => {
     const collapsed = document.body.classList.toggle('owner-sidebar-collapsed');
     sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
     sidebarToggle.setAttribute('aria-label', collapsed ? 'Buka menu' : 'Ciutkan menu');
-    try { localStorage.setItem(COLLAPSED_KEY, String(collapsed)); } catch (_) {}
+    try {
+      localStorage.setItem(COLLAPSED_KEY, String(collapsed));
+      localStorage.setItem(LEGACY_COLLAPSED_KEY, String(collapsed));
+    } catch (_) {}
   });
   document.querySelectorAll('#owner-sidebar-logo, #owner-mobile-logo').forEach((logo) => {
     logo.addEventListener('click', (event) => {
@@ -530,7 +551,10 @@
       if (window.innerWidth >= 1024 && document.body.classList.contains('owner-sidebar-collapsed')) {
         document.body.classList.remove('owner-sidebar-collapsed');
         sidebarToggle.setAttribute('aria-expanded', 'true');
-        try { localStorage.setItem(COLLAPSED_KEY, 'false'); } catch (_) {}
+        try {
+          localStorage.setItem(COLLAPSED_KEY, 'false');
+          localStorage.setItem(LEGACY_COLLAPSED_KEY, 'false');
+        } catch (_) {}
       } else {
         showPanel('ringkasan');
       }

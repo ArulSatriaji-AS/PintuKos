@@ -4,42 +4,104 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B245B">
+  <meta name="description" content="Panel admin PintuKos.">
   <title>Admin — PintuKos</title>
   <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    body { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #F4F6F9; color: #0B245B; font-family: Inter, Poppins, 'Segoe UI', sans-serif; }
-    main { width: min(100%, 520px); padding: 36px; border: 1px solid #E4EAF1; border-radius: 22px; background: #fff; box-shadow: 0 18px 48px rgba(11,36,91,.1); }
-    img { width: 150px; height: auto; margin-bottom: 28px; }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    p { color: #637388; line-height: 1.6; }
-    button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 12px; color: #fff; background: #0B245B; font: inherit; font-weight: 700; cursor: pointer; }
-    button:hover { background: #637388; }
-    @media (max-width: 520px) { main { padding: 25px; } }
-  </style>
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
 </head>
-<body>
-  <main>
-    <img src="assets/Logo PintuKos.png" alt="PintuKos">
-    <p>HALAMAN ADMIN</p>
-    <h1 id="admin-greeting">Selamat datang</h1>
-    <p>Anda berhasil masuk sebagai Admin PintuKos. Halaman ini menjadi titik masuk Admin untuk pengelolaan selanjutnya.</p>
-    <button type="button" id="admin-logout">Keluar</button>
+<body class="dashboard-body admin-body">
+  <header class="admin-mobile-header">
+    <a href="index.html" aria-label="PintuKos"><img src="assets/Logo PintuKos.png" alt="PintuKos"></a>
+    <span class="admin-mobile-badge">ADMIN</span>
+  </header>
+
+  <aside class="dash-sidebar" aria-label="Navigasi Admin">
+    <div class="sidebar-top">
+      <a class="sidebar-brand" id="admin-sidebar-brand" href="#" aria-label="PintuKos" title="PintuKos">
+        <img class="sidebar-logo-full" src="assets/Logo PintuKos.png" alt="PintuKos" width="150" height="38">
+        <img class="sidebar-logo-icon" src="assets/PintuuKos_2.png" alt="" width="34" height="34">
+      </a>
+      <button class="sidebar-toggle-btn" id="admin-sidebar-toggle" type="button" aria-label="Ciutkan sidebar" aria-expanded="true" title="Ciutkan sidebar">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M9 4.5v15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="admin-sidebar-caption">PANEL ADMIN</p>
+    <nav class="sidebar-nav" aria-label="Menu utama">
+      <button class="sidebar-link is-active" type="button" data-admin-tab="ringkasan"><span aria-hidden="true">⌂</span><span class="sidebar-label">Ringkasan</span></button>
+      <button class="sidebar-link" type="button" data-admin-tab="kos"><span aria-hidden="true">▦</span><span class="sidebar-label">Kelola Kos</span></button>
+      <button class="sidebar-link" type="button" data-admin-tab="pengguna"><span aria-hidden="true">♧</span><span class="sidebar-label">Pengguna</span></button>
+      <button class="sidebar-link" type="button" data-admin-tab="transaksi"><span aria-hidden="true">▤</span><span class="sidebar-label">Transaksi</span></button>
+      <button class="sidebar-link" type="button" data-admin-tab="akun"><span aria-hidden="true">◉</span><span class="sidebar-label">Akun</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="admin-sidebar-initial" id="admin-sidebar-initial">A</span>
+      <span class="admin-sidebar-name" id="admin-sidebar-name">Admin PintuKos</span>
+    </div>
+  </aside>
+
+  <main class="dash-main admin-main">
+    <div class="admin-page-heading">
+      <div><p class="admin-eyebrow">PENGELOLAAN PINTUKOS</p><h1 id="admin-page-title">Ringkasan</h1><p>Pantau kos, pengguna, dan transaksi di satu tempat.</p></div>
+      <span class="admin-heading-badge">Admin PintuKos</span>
+    </div>
+
+    <section class="admin-panel" data-admin-panel="ringkasan">
+      <div class="admin-stats-grid">
+        <article class="admin-stat-card"><span class="admin-stat-icon">♧</span><small>Total Pencari Kos</small><strong id="admin-stat-seekers">0</strong></article>
+        <article class="admin-stat-card"><span class="admin-stat-icon">⌂</span><small>Total Pemilik Kos</small><strong id="admin-stat-owners">0</strong></article>
+        <article class="admin-stat-card"><span class="admin-stat-icon">▦</span><small>Total Kos</small><strong id="admin-stat-kos">0</strong></article>
+        <article class="admin-stat-card"><span class="admin-stat-icon">▤</span><small>Total Transaksi</small><strong id="admin-stat-bookings">0</strong></article>
+      </div>
+      <section class="admin-card">
+        <div class="admin-section-heading"><div><h2>Menunggu Verifikasi</h2><p>Kos baru perlu disetujui sebelum ditampilkan.</p></div><button class="admin-link-button" type="button" data-admin-tab="kos">Kelola semua kos</button></div>
+        <div class="admin-list" id="admin-pending-list"></div>
+      </section>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="kos" hidden>
+      <section class="admin-card">
+        <div class="admin-section-heading"><div><h2>Kelola Kos</h2><p>Verifikasi dan kelola daftar properti dari pemilik.</p></div>
+          <label class="admin-filter">Status<select id="admin-kos-filter"><option value="semua">Semua status</option><option value="menunggu">Menunggu Verifikasi</option><option value="disetujui">Disetujui</option></select></label>
+        </div>
+        <div class="admin-list" id="admin-kos-list"></div>
+      </section>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="pengguna" hidden>
+      <section class="admin-card">
+        <div class="admin-section-heading"><div><h2>Pengguna</h2><p>Akun yang tercatat pada perangkat ini.</p></div>
+          <label class="admin-filter">Peran<select id="admin-user-filter"><option value="semua">Semua peran</option><option value="Pencari Kos">Pencari Kos</option><option value="Pemilik Kos">Pemilik Kos</option><option value="Admin">Admin</option></select></label>
+        </div>
+        <div class="admin-list" id="admin-user-list"></div>
+      </section>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="transaksi" hidden>
+      <section class="admin-card">
+        <div class="admin-section-heading"><div><h2>Transaksi</h2><p>Riwayat booking dan status pembayaran.</p></div></div>
+        <div class="admin-list" id="admin-booking-list"></div>
+      </section>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="akun" hidden>
+      <section class="admin-card admin-account-card">
+        <div class="admin-profile-avatar" id="admin-profile-initial">A</div>
+        <div class="admin-profile-copy"><p class="admin-eyebrow">PROFIL ADMIN</p><h2 id="admin-profile-name">Admin PintuKos</h2><p id="admin-profile-email">admin@pintukos.id</p><span class="admin-role-pill">Admin</span></div>
+      </section>
+      <button class="admin-button admin-button-logout" type="button" id="admin-logout">Keluar dari Akun</button>
+    </section>
   </main>
-  <script>
-    (() => {
-      let user = null;
-      try { user = JSON.parse(localStorage.getItem('pintukos_user') || 'null'); } catch (_) {}
-      if (!user || user.role !== 'Admin') {
-        window.location.replace('index.html');
-        return;
-      }
-      document.querySelector('#admin-greeting').textContent = `Halo, ${user.name || 'Admin PintuKos'}`;
-      document.querySelector('#admin-logout').addEventListener('click', () => {
-        localStorage.removeItem('pintukos_user');
-        window.location.href = 'index.html';
-      });
-    })();
-  </script>
+
+  <nav class="bottom-nav admin-bottom-nav" aria-label="Menu bawah">
+    <button class="bottom-nav-btn is-active" type="button" data-admin-tab="ringkasan"><span aria-hidden="true">⌂</span><span>Ringkasan</span></button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="kos"><span aria-hidden="true">▦</span><span>Kos</span></button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="pengguna"><span aria-hidden="true">♧</span><span>Pengguna</span></button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="transaksi"><span aria-hidden="true">▤</span><span>Transaksi</span></button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="akun"><span aria-hidden="true">◉</span><span>Akun</span></button>
+  </nav>
+  <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
