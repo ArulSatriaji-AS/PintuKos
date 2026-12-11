@@ -8,6 +8,7 @@
   const BOOKINGS_KEY = 'pintukos_bookings';
   const CHATS_KEY = 'pintukos_chats';
   const CHATS_USER_KEY = 'pintukos_chats_user';
+  const SIDEBAR_COLLAPSED_KEY = 'pintukos_sidebar_collapsed';
 
   function saveUserAndAccount(user) {
     const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
@@ -268,18 +269,42 @@
   const requestedKosId = params.get('kos');
   let activeKos = KOS_DATA.find((k) => k.id === requestedKosId) || KOS_DATA[0];
 
-  const menuToggle = document.querySelector('.menu-toggle');
-  const navigation = document.querySelector('#detail-nav');
-  menuToggle.addEventListener('click', () => {
-    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
-    menuToggle.setAttribute('aria-expanded', String(!expanded));
-    navigation.classList.toggle('is-open', !expanded);
+  const sidebarToggleBtn = document.querySelector('#sidebar-toggle-btn');
+  const sidebarBrandBtn = document.querySelector('#sidebar-brand-btn');
+
+  function setSidebarCollapsed(collapsed) {
+    document.body.classList.toggle('sidebar-collapsed', collapsed);
+    try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(collapsed)); } catch (_) {}
+    sidebarToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+    sidebarBrandBtn.title = collapsed ? 'Buka Sidebar' : 'PintuKos';
+    sidebarBrandBtn.setAttribute('aria-label', collapsed ? 'Buka Sidebar' : 'PintuKos');
+  }
+
+  try {
+    setSidebarCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true');
+  } catch (_) {
+    setSidebarCollapsed(false);
+  }
+
+  sidebarToggleBtn.addEventListener('click', () => {
+    setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+  });
+  sidebarBrandBtn.addEventListener('click', (event) => {
+    if (document.body.classList.contains('sidebar-collapsed')) {
+      event.preventDefault();
+      setSidebarCollapsed(false);
+    }
   });
 
   function updateBadges() {
-    document.querySelector('#nav-wishlist-count').textContent = String(favorites.size);
-    document.querySelector('#nav-booking-count').textContent = String(bookings.length);
-    document.querySelector('#nav-chat-count').textContent = String(Object.keys(chats).length);
+    const counts = {
+      wishlist: favorites.size,
+      bookings: bookings.length,
+      chat: Object.keys(chats).length
+    };
+    document.querySelectorAll('[data-nav-count]').forEach((badge) => {
+      badge.textContent = String(counts[badge.dataset.navCount]);
+    });
   }
 
   function renderKosPage() {
@@ -399,7 +424,8 @@
   startDateInput.min = tomorrow;
 
   // MODAL LOGIN / DAFTAR (IDENTIK DENGAN LANDING PAGE)
-  const authArea = document.querySelector('#detail-auth-area');
+  const headerAuthArea = document.querySelector('#detail-header-auth-area');
+  const sidebarAuthArea = document.querySelector('#sidebar-auth-area');
   const loginDialog = document.querySelector('#detail-login-dialog');
   const authForm = document.querySelector('#detail-auth-form');
   const authModeInput = document.querySelector('#detail-auth-mode');
@@ -472,23 +498,32 @@
     if (currentUser) {
       document.body.classList.add('is-logged-in');
       const initial = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
-      authArea.innerHTML = `
-        <div class="user-pill">
-          <span class="user-avatar-dot" aria-hidden="true">${initial}</span>
-          <span class="user-name-label">${currentUser.name}</span>
-          <button class="user-logout-btn" type="button" id="detail-logout-btn">Keluar</button>
-        </div>
+      headerAuthArea.innerHTML = `<button class="header-avatar-btn" type="button" id="detail-account-btn" aria-label="Buka Akun">${initial}</button>`;
+      headerAuthArea.querySelector('#detail-account-btn').addEventListener('click', () => {
+        window.location.href = 'dashboard.html?tab=account';
+      });
+      sidebarAuthArea.innerHTML = `
+        <button class="sidebar-auth-btn" type="button" id="detail-sidebar-account-btn" title="${currentUser.name}">
+          <span class="sidebar-user-avatar" aria-hidden="true">${initial}</span>
+          <span class="sidebar-label">${currentUser.name}</span>
+        </button>
       `;
-      document.querySelector('#detail-logout-btn').addEventListener('click', () => {
-        currentUser = null;
-        document.body.classList.remove('is-logged-in');
-        try { localStorage.removeItem(USER_KEY); } catch (_) {}
-        renderAuthState();
+      sidebarAuthArea.querySelector('#detail-sidebar-account-btn').addEventListener('click', () => {
+        window.location.href = 'dashboard.html?tab=account';
       });
     } else {
       document.body.classList.remove('is-logged-in');
-      authArea.innerHTML = `<button class="nav-auth-button nav-auth-owner" type="button" id="detail-open-login" data-guest-only>Masuk / Daftar</button>`;
-      document.querySelector('#detail-open-login').addEventListener('click', () => openAuthModal('login', 'Pencari Kos'));
+      headerAuthArea.innerHTML = `<button class="dash-login-btn" type="button" id="detail-open-login" data-guest-only>Masuk</button>`;
+      headerAuthArea.querySelector('#detail-open-login').addEventListener('click', () => openAuthModal('login', 'Pencari Kos'));
+      sidebarAuthArea.innerHTML = `
+        <button class="sidebar-auth-btn" type="button" id="sidebar-open-login" title="Masuk / Daftar">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="sidebar-label">Masuk / Daftar</span>
+        </button>
+      `;
+      sidebarAuthArea.querySelector('#sidebar-open-login').addEventListener('click', () => openAuthModal('login', 'Pencari Kos'));
     }
   }
 

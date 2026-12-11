@@ -169,42 +169,53 @@
         </aside>
 
         <div class="chat-room">
-          <div class="chat-room-head">
-            <div class="chat-head-left">
-              <button class="chat-back-btn" type="button" id="chat-back-btn" aria-label="Kembali ke daftar percakapan">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </button>
-              <div class="chat-owner-meta">
-                <div class="chat-avatar" id="chat-owner-avatar" aria-hidden="true"></div>
-                <div>
-                  <strong id="chat-owner-name"></strong>
-                  <small id="chat-kos-name"></small>
+          <div class="chat-placeholder" id="chat-placeholder">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 10.5A4.5 4.5 0 0 1 12.5 6h23A4.5 4.5 0 0 1 40 10.5v17a4.5 4.5 0 0 1-4.5 4.5H22l-9.5 8v-8A4.5 4.5 0 0 1 8 27.5v-17Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M16 16h16M16 22h11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <h3>Pilih obrolan</h3>
+            <p>Klik salah satu percakapan di sebelah kiri untuk melihat isi pesan.</p>
+          </div>
+
+          <div class="chat-room-content" id="chat-room-content" hidden>
+            <div class="chat-room-head">
+              <div class="chat-head-left">
+                <button class="chat-back-btn" type="button" id="chat-back-btn" aria-label="Kembali ke daftar percakapan">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="chat-owner-meta">
+                  <div class="chat-avatar" id="chat-owner-avatar" aria-hidden="true"></div>
+                  <div>
+                    <strong id="chat-owner-name"></strong>
+                    <small id="chat-kos-name"></small>
+                  </div>
                 </div>
               </div>
+              <button class="btn-navy-sm" type="button" id="chat-book-btn">Ajukan Sewa</button>
             </div>
-            <button class="btn-navy-sm" type="button" id="chat-book-btn">Ajukan Sewa</button>
+
+            <div class="chat-date-divider"><span>Hari ini</span></div>
+
+            <div class="chat-messages" id="chat-messages"></div>
+
+            <div class="chat-quick-replies" id="chat-quick-replies">
+              <button type="button" data-quick="Apakah kamar masih tersedia?">Apakah kamar masih tersedia?</button>
+              <button type="button" data-quick="Boleh survei besok?">Boleh survei besok?</button>
+              <button type="button" data-quick="Harga sudah termasuk listrik?">Sudah termasuk listrik?</button>
+            </div>
+
+            <form class="chat-input-bar" id="chat-form">
+              <input id="chat-input" type="text" placeholder="Tulis pesan..." autocomplete="off" required>
+              <button class="chat-send-btn" type="submit" aria-label="Kirim pesan">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </form>
           </div>
-
-          <div class="chat-date-divider"><span>Hari ini</span></div>
-
-          <div class="chat-messages" id="chat-messages"></div>
-
-          <div class="chat-quick-replies" id="chat-quick-replies">
-            <button type="button" data-quick="Apakah kamar masih tersedia?">Apakah kamar masih tersedia?</button>
-            <button type="button" data-quick="Boleh survei besok?">Boleh survei besok?</button>
-            <button type="button" data-quick="Harga sudah termasuk listrik?">Sudah termasuk listrik?</button>
-          </div>
-
-          <form class="chat-input-bar" id="chat-form">
-            <input id="chat-input" type="text" placeholder="Tulis pesan..." autocomplete="off" required>
-            <button class="chat-send-btn" type="submit" aria-label="Kirim pesan">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-          </form>
         </div>
       </div>
     </section>
@@ -235,7 +246,14 @@
       <!-- Tampilan saat sudah login -->
       <div id="akun-logged-in" hidden>
         <div class="akun-profile-card">
-          <div class="akun-avatar-lg" id="akun-avatar">S</div>
+          <div class="akun-avatar-wrap">
+            <div class="akun-avatar-lg" id="akun-avatar">S</div>
+            <button class="akun-avatar-edit-btn" type="button" id="akun-edit-avatar-btn" aria-label="Edit foto profil">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m14 5 5 5M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
           <div class="akun-profile-info">
             <h3 id="akun-name">Satriaji</h3>
             <p id="akun-email">satriaji@email.com</p>
@@ -344,6 +362,32 @@
       <span>Akun</span>
     </button>
   </nav>
+
+  <dialog class="profile-edit-dialog" id="profile-edit-dialog" aria-labelledby="profile-edit-title">
+    <button class="dialog-close profile-edit-close" type="button" id="profile-edit-close" aria-label="Tutup edit profil">×</button>
+    <div class="profile-edit-heading">
+      <h2 id="profile-edit-title">Edit Profil &amp; Data Diri</h2>
+      <p>Perbarui nama dan foto profil akun Anda.</p>
+    </div>
+    <form id="profile-edit-form">
+      <div class="profile-edit-photo-row">
+        <div class="profile-edit-avatar" id="profile-edit-avatar" aria-hidden="true">U</div>
+        <div class="profile-edit-photo-actions">
+          <input class="profile-photo-input" id="profile-photo-input" type="file" accept="image/*">
+          <button class="profile-photo-pick-btn" type="button" id="profile-pick-photo">Pilih Foto</button>
+          <button class="profile-photo-remove-btn" type="button" id="profile-remove-photo">Hapus Foto</button>
+        </div>
+      </div>
+      <div class="profile-edit-field">
+        <label for="profile-full-name">Nama Lengkap</label>
+        <input id="profile-full-name" type="text" autocomplete="name" maxlength="80" required>
+      </div>
+      <div class="profile-edit-actions">
+        <button class="profile-edit-cancel-btn" type="button" id="profile-edit-cancel">Batal</button>
+        <button class="profile-edit-save-btn" type="submit">Simpan Perubahan</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- TOAST NOTIFICATION -->
   <div class="dash-toast" id="dash-toast" role="status" aria-live="polite" hidden></div>

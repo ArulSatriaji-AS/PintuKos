@@ -126,6 +126,22 @@
     return (parts[0] || 'U').slice(0, 2).toUpperCase();
   }
 
+  function renderUserAvatar(element, user) {
+    if (!element) return;
+    const photo = typeof user?.photo === 'string' && /^data:image\/(?:jpeg|png|webp);base64,/i.test(user.photo)
+      ? user.photo
+      : '';
+    if (photo) {
+      const image = document.createElement('img');
+      image.src = photo;
+      image.alt = '';
+      image.setAttribute('aria-hidden', 'true');
+      element.replaceChildren(image);
+    } else {
+      element.textContent = getInitials(user?.name);
+    }
+  }
+
   function formatRupiah(amount) {
     return 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(amount || 0));
   }
@@ -237,8 +253,19 @@
   function saveUserAndAccount(user) {
     const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
     const normalizedEmail = String(user.email || '').trim().toLowerCase();
-    const account = { name: user.name, email: normalizedEmail, role: user.role, provider: user.provider || 'local' };
     const index = accounts.findIndex((item) => String(item.email || '').toLowerCase() === normalizedEmail);
+    const existingAccount = index >= 0 ? accounts[index] : null;
+    const photo = Object.prototype.hasOwnProperty.call(user, 'photo')
+      ? user.photo || ''
+      : existingAccount?.photo || '';
+    user.photo = photo;
+    const account = {
+      name: user.name,
+      email: normalizedEmail,
+      role: user.role,
+      provider: user.provider || 'local',
+      photo
+    };
     if (index >= 0) accounts[index] = { ...accounts[index], ...account };
     else accounts.push(account);
     localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
@@ -291,6 +318,7 @@
   function normalizeTabName(name) {
     if (name === 'explore') return 'beranda';
     if (name === 'bookings') return 'sewa';
+    if (name === 'account') return 'akun';
     return panels[name] ? name : 'beranda';
   }
 
@@ -353,8 +381,10 @@
     });
   }
 
-  function switchTab(tabName) {
+  function switchTab(tabName, preserveChatSelection = false) {
     const target = normalizeTabName(tabName);
+    const hasKosQuery = new URLSearchParams(window.location.search).has('kos');
+    if (target === 'chat' && !hasKosQuery && !preserveChatSelection) activeChatKosId = null;
     Object.entries(panels).forEach(([key, el]) => {
       if (el) el.hidden = key !== target;
     });
@@ -726,9 +756,12 @@
   function renderChatRoom() {
     const shell = document.querySelector('#chat-shell');
     const emptyState = document.querySelector('#chat-empty-state');
+    const placeholder = document.querySelector('#chat-placeholder');
+    const roomContent = document.querySelector('#chat-room-content');
     const threadKos = KOS_DATA.filter((kos) => Object.prototype.hasOwnProperty.call(chats, kos.id));
     if (threadKos.length === 0) {
       activeChatKosId = null;
+      shell.classList.remove('is-room-open');
       shell.hidden = true;
       emptyState.hidden = false;
       renderChatThreads();
@@ -737,12 +770,18 @@
 
     emptyState.hidden = true;
     shell.hidden = false;
-    let kos = KOS_DATA.find((k) => k.id === activeChatKosId);
-    if (!kos || !Object.prototype.hasOwnProperty.call(chats, kos.id)) {
-      kos = threadKos[0];
-      activeChatKosId = kos.id;
+    const kos = threadKos.find((item) => item.id === activeChatKosId);
+    if (!kos) {
+      activeChatKosId = null;
+      shell.classList.remove('is-room-open');
+      placeholder.hidden = false;
+      roomContent.hidden = true;
+      renderChatThreads();
+      return;
     }
 
+    placeholder.hidden = true;
+    roomContent.hidden = false;
     document.querySelector('#chat-owner-avatar').textContent = getInitials(kos.owner);
     document.querySelector('#chat-owner-name').textContent = kos.owner;
     document.querySelector('#chat-kos-name').textContent = `Pemilik ${kos.name}`;
@@ -773,7 +812,7 @@
     saveLocalAll();
     updateBadgesAndStats();
     document.querySelector('.chat-shell')?.classList.add('is-room-open');
-    switchTab('chat');
+    switchTab('chat', true);
   }
 
   function sendChatMessage(text) {
@@ -786,7 +825,8 @@
       return;
     }
 
-    const kos = KOS_DATA.find((k) => k.id === activeChatKosId) || KOS_DATA[0];
+    const kos = KOS_DATA.find((k) => k.id === activeChatKosId);
+    if (!kos) return;
     if (!chats[kos.id]) chats[kos.id] = [];
 
     const userMsg = { sender: 'user', text: clean, time: getTimeNow() };
@@ -1096,7 +1136,7 @@
     if (currentUser) {
       loggedInView.hidden = false;
       guestView.hidden = true;
-      document.querySelector('#akun-avatar').textContent = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
+      renderUserAvatar(document.querySelector('#akun-avatar'), currentUser);
       document.querySelector('#akun-name').textContent = currentUser.name || 'Pengguna PintuKos';
       document.querySelector('#akun-email').textContent = currentUser.email || '-';
       updateBadgesAndStats();
@@ -1112,9 +1152,124 @@
 
   document.querySelector('#akun-logout-btn').addEventListener('click', logoutUser);
 
-  document.querySelector('#menu-edit-profile').addEventListener('click', () => {
-    showToast('Profil tersinkron dengan akun Turso Anda.');
+  const profileEditDialog = document.querySelector('#profile-edit-dialog');
+  const profileEditForm = document.querySelector('#profile-edit-form');
+  const profileNameInput = document.querySelector('#profile-full-name');
+  const profilePhotoInput = document.querySelector('#profile-photo-input');
+  const profileEditAvatar = document.querySelector('#profile-edit-avatar');
+  let profilePhotoDraft = '';
+
+  function updateProfilePhotoPreview() {
+    renderUserAvatar(profileEditAvatar, {
+      name: profileNameInput.value || currentUser?.name,
+      photo: profilePhotoDraft
+    });
+  }
+
+  function openProfileEditor() {
+    if (!currentUser) return;
+    profileNameInput.value = currentUser.name || '';
+    profilePhotoDraft = currentUser.photo || '';
+    updateProfilePhotoPreview();
+    if (typeof profileEditDialog.showModal === 'function') profileEditDialog.showModal();
+    else profileEditDialog.setAttribute('open', '');
+  }
+
+  function closeProfileEditor() {
+    if (typeof profileEditDialog.close === 'function') profileEditDialog.close();
+    else profileEditDialog.removeAttribute('open');
+  }
+
+  function resizeProfileImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = () => reject(new Error('File tidak dapat diproses sebagai gambar.'));
+        image.onload = () => {
+          if (!image.naturalWidth || !image.naturalHeight) {
+            reject(new Error('Gambar tidak memiliki ukuran yang valid.'));
+            return;
+          }
+          const scale = Math.min(1, 240 / image.naturalWidth, 240 / image.naturalHeight);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext('2d');
+          if (!context) {
+            reject(new Error('Browser tidak dapat memproses foto ini.'));
+            return;
+          }
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          try {
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          } catch (_) {
+            reject(new Error('Foto tidak dapat dikompres. Coba pilih gambar lain.'));
+          }
+        };
+        image.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.querySelector('#menu-edit-profile').addEventListener('click', openProfileEditor);
+  document.querySelector('#akun-edit-avatar-btn').addEventListener('click', openProfileEditor);
+  document.querySelector('#profile-edit-close').addEventListener('click', closeProfileEditor);
+  document.querySelector('#profile-edit-cancel').addEventListener('click', closeProfileEditor);
+  profileNameInput.addEventListener('input', () => {
+    profileNameInput.setCustomValidity('');
+    updateProfilePhotoPreview();
   });
+  document.querySelector('#profile-pick-photo').addEventListener('click', () => profilePhotoInput.click());
+  document.querySelector('#profile-remove-photo').addEventListener('click', () => {
+    profilePhotoDraft = '';
+    updateProfilePhotoPreview();
+  });
+  profilePhotoInput.addEventListener('change', async () => {
+    const file = profilePhotoInput.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Pilih file gambar untuk foto profil.');
+      profilePhotoInput.value = '';
+      return;
+    }
+    try {
+      profilePhotoDraft = await resizeProfileImage(file);
+      updateProfilePhotoPreview();
+    } catch (error) {
+      showToast(error.message || 'Foto profil gagal diproses.');
+    } finally {
+      profilePhotoInput.value = '';
+    }
+  });
+  profileEditForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!currentUser) return;
+    const name = profileNameInput.value.trim();
+    if (!name) {
+      profileNameInput.setCustomValidity('Nama lengkap wajib diisi.');
+      profileNameInput.reportValidity();
+      return;
+    }
+    profileNameInput.setCustomValidity('');
+    const updatedUser = { ...currentUser, name, photo: profilePhotoDraft };
+    try {
+      saveUserAndAccount(updatedUser);
+    } catch (_) {
+      showToast('Profil gagal disimpan. Periksa ruang penyimpanan browser lalu coba lagi.');
+      return;
+    }
+    currentUser = updatedUser;
+    renderAuthState();
+    renderAkun();
+    closeProfileEditor();
+    showToast('Profil berhasil diperbarui.');
+  });
+
   document.querySelector('#menu-invoice-history').addEventListener('click', () => {
     switchTab('sewa');
   });
@@ -1217,19 +1372,26 @@
     if (currentUser) {
       document.body.classList.add('is-logged-in');
       if (noticeCard) noticeCard.hidden = true;
-      const initial = (currentUser.name || 'U').trim().charAt(0).toUpperCase();
       authArea.innerHTML = `
-        <button class="header-avatar-btn" type="button" id="mobile-header-avatar" aria-label="Buka Akun">${initial}</button>
+        <button class="header-avatar-btn" type="button" id="mobile-header-avatar" aria-label="Buka Akun"></button>
       `;
-      document.querySelector('#mobile-header-avatar').addEventListener('click', () => switchTab('akun'));
+      const headerAvatar = document.querySelector('#mobile-header-avatar');
+      renderUserAvatar(headerAvatar, currentUser);
+      headerAvatar.setAttribute('aria-label', `Buka Akun ${currentUser.name || ''}`.trim());
+      headerAvatar.addEventListener('click', () => switchTab('akun'));
 
       if (sidebarAuthArea) {
         sidebarAuthArea.innerHTML = `
-          <button class="sidebar-auth-btn" type="button" id="sidebar-account-btn" title="${currentUser.name}">
-            <span class="sidebar-user-avatar" aria-hidden="true">${initial}</span>
-            <span class="sidebar-label">${currentUser.name}</span>
+          <button class="sidebar-auth-btn" type="button" id="sidebar-account-btn">
+            <span class="sidebar-user-avatar" aria-hidden="true"></span>
+            <span class="sidebar-label" id="sidebar-account-name"></span>
           </button>
         `;
+        const sidebarAvatar = sidebarAuthArea.querySelector('.sidebar-user-avatar');
+        const sidebarName = sidebarAuthArea.querySelector('#sidebar-account-name');
+        renderUserAvatar(sidebarAvatar, currentUser);
+        sidebarName.textContent = currentUser.name || 'Pengguna PintuKos';
+        sidebarAuthArea.querySelector('#sidebar-account-btn').title = currentUser.name || 'Akun';
         document.querySelector('#sidebar-account-btn').addEventListener('click', () => switchTab('akun'));
       }
     } else {
@@ -1401,6 +1563,7 @@
   const urlParams = new URLSearchParams(window.location.search);
   const initialTab = urlParams.get('tab');
   const initialKos = urlParams.get('kos');
+  if (initialTab === 'chat' && !initialKos) activeChatKosId = null;
   if (currentUser && initialKos && KOS_DATA.some((k) => k.id === initialKos)) {
     activeChatKosId = initialKos;
     if (!Array.isArray(chats[initialKos])) chats[initialKos] = [];
