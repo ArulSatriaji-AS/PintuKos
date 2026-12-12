@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0B245B">
-  <meta name="description" content="Panel admin PintuKos.">
+  <meta name="description" content="Dashboard Admin PintuKos.">
   <title>Admin — PintuKos</title>
   <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
@@ -22,21 +22,70 @@
     <div class="sidebar-top">
       <a class="sidebar-brand" id="admin-sidebar-brand" href="#" aria-label="PintuKos" title="PintuKos">
         <img class="sidebar-logo-full" src="assets/Logo PintuKos.png" alt="PintuKos" width="150" height="38">
-        <img class="sidebar-logo-icon" src="assets/PintuuKos_2.png" alt="" width="34" height="34">
+        <img class="sidebar-logo-icon" src="assets/PintuuKos_2.png" alt="Buka Sidebar" width="32" height="32">
       </a>
       <button class="sidebar-toggle-btn" id="admin-sidebar-toggle" type="button" aria-label="Ciutkan sidebar" aria-expanded="true" title="Ciutkan sidebar">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M9 4.5v15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.5" y="4" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M9 4.5v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
       </button>
     </div>
-    <p class="admin-sidebar-caption">PANEL ADMIN</p>
+
     <nav class="sidebar-nav" aria-label="Menu utama">
-      <button class="sidebar-link is-active" type="button" data-admin-tab="ringkasan"><span aria-hidden="true">⌂</span><span class="sidebar-label">Ringkasan</span></button>
-      <button class="sidebar-link" type="button" data-admin-tab="kos"><span aria-hidden="true">▦</span><span class="sidebar-label">Kelola Kos</span></button>
-      <button class="sidebar-link" type="button" data-admin-tab="pengguna"><span aria-hidden="true">♧</span><span class="sidebar-label">Pengguna</span></button>
-      <button class="sidebar-link" type="button" data-admin-tab="transaksi"><span aria-hidden="true">▤</span><span class="sidebar-label">Transaksi</span></button>
-      <button class="sidebar-link" type="button" data-admin-tab="akun"><span aria-hidden="true">◉</span><span class="sidebar-label">Akun</span></button>
+      <button class="sidebar-link is-active" type="button" data-admin-tab="ringkasan" title="Ringkasan">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span class="sidebar-label">Ringkasan</span>
+      </button>
+
+      <button class="sidebar-link" type="button" data-admin-tab="kos" title="Kelola Kos">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="13.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <span class="sidebar-label">Kelola Kos</span>
+      </button>
+
+      <button class="sidebar-link" type="button" data-admin-tab="pengguna" title="Pengguna">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M3.5 19c0-2.9 2.5-5 5.5-5s5.5 2.1 5.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="16.8" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M16.5 14.5c2.2 0 4 1.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="sidebar-label">Pengguna</span>
+      </button>
+
+      <button class="sidebar-link" type="button" data-admin-tab="chat" title="Chat Bantuan">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span class="sidebar-label">Chat</span>
+        <span class="sidebar-badge" id="admin-chat-badge">0</span>
+      </button>
+
+      <button class="sidebar-link" type="button" data-admin-tab="transaksi" title="Transaksi">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4.5" y="3.5" width="15" height="17" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="sidebar-label">Transaksi</span>
+      </button>
+
+      <button class="sidebar-link" type="button" data-admin-tab="akun" title="Akun">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="sidebar-label">Akun</span>
+      </button>
     </nav>
-    <div class="sidebar-footer">
+
+    <div class="sidebar-footer" title="Admin PintuKos">
       <span class="admin-sidebar-initial" id="admin-sidebar-initial">A</span>
       <span class="admin-sidebar-name" id="admin-sidebar-name">Admin PintuKos</span>
     </div>
@@ -44,64 +93,231 @@
 
   <main class="dash-main admin-main">
     <div class="admin-page-heading">
-      <div><p class="admin-eyebrow">PENGELOLAAN PINTUKOS</p><h1 id="admin-page-title">Ringkasan</h1><p>Pantau kos, pengguna, dan transaksi di satu tempat.</p></div>
+      <div>
+        <p class="admin-eyebrow">PENGELOLAAN PINTUKOS</p>
+        <h1 id="admin-page-title">Ringkasan</h1>
+        <p id="admin-page-subtitle">Pantau kos, pengguna, pesan bantuan, dan transaksi di satu tempat.</p>
+      </div>
       <span class="admin-heading-badge">Admin PintuKos</span>
     </div>
 
+    <!-- TAB 1: RINGKASAN -->
     <section class="admin-panel" data-admin-panel="ringkasan">
       <div class="admin-stats-grid">
-        <article class="admin-stat-card"><span class="admin-stat-icon">♧</span><small>Total Pencari Kos</small><strong id="admin-stat-seekers">0</strong></article>
-        <article class="admin-stat-card"><span class="admin-stat-icon">⌂</span><small>Total Pemilik Kos</small><strong id="admin-stat-owners">0</strong></article>
-        <article class="admin-stat-card"><span class="admin-stat-icon">▦</span><small>Total Kos</small><strong id="admin-stat-kos">0</strong></article>
-        <article class="admin-stat-card"><span class="admin-stat-icon">▤</span><small>Total Transaksi</small><strong id="admin-stat-bookings">0</strong></article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.9"/><path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </span>
+          <small>Total Pencari Kos</small>
+          <strong id="admin-stat-seekers">0</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+          </span>
+          <small>Total Pemilik Kos</small>
+          <strong id="admin-stat-owners">0</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.9"/></svg>
+          </span>
+          <small>Total Kos</small>
+          <strong id="admin-stat-kos">0</strong>
+        </article>
+        <article class="admin-stat-card">
+          <span class="admin-stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </span>
+          <small>Total Transaksi</small>
+          <strong id="admin-stat-bookings">0</strong>
+        </article>
       </div>
+
       <section class="admin-card">
-        <div class="admin-section-heading"><div><h2>Menunggu Verifikasi</h2><p>Kos baru perlu disetujui sebelum ditampilkan.</p></div><button class="admin-link-button" type="button" data-admin-tab="kos">Kelola semua kos</button></div>
+        <div class="admin-section-heading">
+          <div>
+            <h2>Menunggu Verifikasi</h2>
+            <p>Kos baru perlu disetujui sebelum ditampilkan ke pencari kos.</p>
+          </div>
+          <button class="admin-link-button" type="button" data-admin-tab="kos">Kelola semua kos</button>
+        </div>
         <div class="admin-list" id="admin-pending-list"></div>
       </section>
     </section>
 
+    <!-- TAB 2: KELOLA KOS -->
     <section class="admin-panel" data-admin-panel="kos" hidden>
       <section class="admin-card">
-        <div class="admin-section-heading"><div><h2>Kelola Kos</h2><p>Verifikasi dan kelola daftar properti dari pemilik.</p></div>
-          <label class="admin-filter">Status<select id="admin-kos-filter"><option value="semua">Semua status</option><option value="menunggu">Menunggu Verifikasi</option><option value="disetujui">Disetujui</option></select></label>
+        <div class="admin-section-heading">
+          <div>
+            <h2>Kelola Kos</h2>
+            <p>Verifikasi dan kelola daftar properti dari pemilik kos.</p>
+          </div>
+          <label class="admin-filter">Status
+            <select id="admin-kos-filter">
+              <option value="semua">Semua status</option>
+              <option value="menunggu">Menunggu Verifikasi</option>
+              <option value="disetujui">Disetujui</option>
+            </select>
+          </label>
         </div>
         <div class="admin-list" id="admin-kos-list"></div>
       </section>
     </section>
 
+    <!-- TAB 3: PENGGUNA -->
     <section class="admin-panel" data-admin-panel="pengguna" hidden>
       <section class="admin-card">
-        <div class="admin-section-heading"><div><h2>Pengguna</h2><p>Akun yang tercatat pada perangkat ini.</p></div>
-          <label class="admin-filter">Peran<select id="admin-user-filter"><option value="semua">Semua peran</option><option value="Pencari Kos">Pencari Kos</option><option value="Pemilik Kos">Pemilik Kos</option><option value="Admin">Admin</option></select></label>
+        <div class="admin-section-heading">
+          <div>
+            <h2>Pengguna</h2>
+            <p>Akun pencari kos dan pemilik kos yang terdaftar.</p>
+          </div>
+          <label class="admin-filter">Peran
+            <select id="admin-user-filter">
+              <option value="semua">Semua peran</option>
+              <option value="Pencari Kos">Pencari Kos</option>
+              <option value="Pemilik Kos">Pemilik Kos</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </label>
         </div>
         <div class="admin-list" id="admin-user-list"></div>
       </section>
     </section>
 
+    <!-- TAB 4: CHAT BANTUAN -->
+    <section class="admin-panel" data-admin-panel="chat" hidden>
+      <section class="admin-card admin-chat-wrapper">
+        <div class="admin-section-heading">
+          <div>
+            <h2>Pesan Masuk Pengguna</h2>
+            <p>Pertanyaan langsung dari pencari kos maupun pemilik kos.</p>
+          </div>
+          <div class="admin-chat-header-actions">
+            <span class="admin-chat-count" id="admin-chat-total">0 obrolan</span>
+            <button class="admin-link-button" type="button" id="admin-new-chat-btn">+ Mulai Chat</button>
+          </div>
+        </div>
+
+        <div class="admin-chat-shell" id="admin-chat-shell">
+          <!-- Kolom Kiri: Daftar Pengguna -->
+          <div class="admin-chat-list" id="admin-chat-list"></div>
+
+          <!-- Kolom Kanan: Placeholder & Ruang Bubble Chat -->
+          <div class="admin-chat-main">
+            <div class="admin-chat-placeholder" id="admin-chat-placeholder">
+              <div class="admin-chat-placeholder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>Pilih obrolan pengguna</h3>
+              <p>Klik salah satu pesan dari pencari kos atau pemilik kos di sebelah kiri untuk membalas.</p>
+            </div>
+
+            <div class="admin-chat-room" id="admin-chat-room" hidden>
+              <div class="admin-chat-room-head">
+                <button class="admin-chat-back" type="button" id="admin-chat-back" aria-label="Kembali ke daftar chat">←</button>
+                <div class="admin-chat-avatar" id="admin-chat-avatar">U</div>
+                <div class="admin-chat-peer">
+                  <strong id="admin-chat-user-name">Pengguna</strong>
+                  <span id="admin-chat-user-meta">Pencari Kos</span>
+                </div>
+              </div>
+
+              <div class="admin-chat-messages" id="admin-chat-messages"></div>
+
+              <div class="admin-chat-quick">
+                <button type="button" data-admin-quick-reply="Halo! Ada yang bisa Admin PintuKos bantu?">Halo, ada yang bisa dibantu?</button>
+                <button type="button" data-admin-quick-reply="Pengajuan kos kamu sedang kami proses verifikasi hari ini ya.">Sedang kami verifikasi</button>
+                <button type="button" data-admin-quick-reply="Terima kasih sudah menghubungi PintuKos. Kabari jika masih ada kendala.">Terima kasih telah menghubungi</button>
+              </div>
+
+              <form class="admin-chat-form" id="admin-chat-form">
+                <input type="text" id="admin-chat-input" placeholder="Tulis balasan ke pengguna..." autocomplete="off" required>
+                <button class="admin-button" type="submit" aria-label="Kirim pesan">Kirim</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 5: TRANSAKSI -->
     <section class="admin-panel" data-admin-panel="transaksi" hidden>
       <section class="admin-card">
-        <div class="admin-section-heading"><div><h2>Transaksi</h2><p>Riwayat booking dan status pembayaran.</p></div></div>
+        <div class="admin-section-heading">
+          <div>
+            <h2>Transaksi</h2>
+            <p>Riwayat booking, status DP/Lunas, serta jadwal masuk dan keluar kos.</p>
+          </div>
+        </div>
         <div class="admin-list" id="admin-booking-list"></div>
       </section>
     </section>
 
+    <!-- TAB 6: AKUN -->
     <section class="admin-panel" data-admin-panel="akun" hidden>
       <section class="admin-card admin-account-card">
         <div class="admin-profile-avatar" id="admin-profile-initial">A</div>
-        <div class="admin-profile-copy"><p class="admin-eyebrow">PROFIL ADMIN</p><h2 id="admin-profile-name">Admin PintuKos</h2><p id="admin-profile-email">admin@pintukos.id</p><span class="admin-role-pill">Admin</span></div>
+        <div class="admin-profile-copy">
+          <p class="admin-eyebrow">PROFIL ADMIN</p>
+          <h2 id="admin-profile-name">Admin PintuKos</h2>
+          <p id="admin-profile-email">admin@pintukos.id</p>
+          <span class="admin-role-pill">Admin</span>
+        </div>
       </section>
       <button class="admin-button admin-button-logout" type="button" id="admin-logout">Keluar dari Akun</button>
     </section>
   </main>
 
+  <!-- FLOATING BOTTOM NAVBAR HP -->
   <nav class="bottom-nav admin-bottom-nav" aria-label="Menu bawah">
-    <button class="bottom-nav-btn is-active" type="button" data-admin-tab="ringkasan"><span aria-hidden="true">⌂</span><span>Ringkasan</span></button>
-    <button class="bottom-nav-btn" type="button" data-admin-tab="kos"><span aria-hidden="true">▦</span><span>Kos</span></button>
-    <button class="bottom-nav-btn" type="button" data-admin-tab="pengguna"><span aria-hidden="true">♧</span><span>Pengguna</span></button>
-    <button class="bottom-nav-btn" type="button" data-admin-tab="transaksi"><span aria-hidden="true">▤</span><span>Transaksi</span></button>
-    <button class="bottom-nav-btn" type="button" data-admin-tab="akun"><span aria-hidden="true">◉</span><span>Akun</span></button>
+    <button class="bottom-nav-btn is-active" type="button" data-admin-tab="ringkasan">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Ringkasan</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="kos">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>Kos</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="pengguna">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c0-2.9 2.5-5 5.5-5s5.5 2.1 5.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Pengguna</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="chat">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Chat</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="transaksi">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Transaksi</span>
+    </button>
+    <button class="bottom-nav-btn" type="button" data-admin-tab="akun">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Akun</span>
+    </button>
   </nav>
+
+  <!-- MODAL MULAI CHAT KE PENGGUNA -->
+  <dialog class="login-dialog" id="admin-new-chat-dialog" aria-labelledby="admin-new-chat-title">
+    <button class="dialog-close" type="button" id="admin-new-chat-close" aria-label="Tutup">×</button>
+    <div class="login-header">
+      <p class="eyebrow">CHAT LANGSUNG</p>
+      <h2 id="admin-new-chat-title">Hubungi Pengguna</h2>
+      <p class="login-dialog-copy">Pilih pencari kos atau pemilik kos untuk membuka ruang obrolan.</p>
+    </div>
+    <form class="login-form" id="admin-new-chat-form">
+      <div class="login-field">
+        <label for="admin-new-chat-select">Pilih Akun Pengguna</label>
+        <select id="admin-new-chat-select" class="admin-dialog-select" required></select>
+      </div>
+      <button class="button button-primary login-submit" type="submit">Buka Obrolan</button>
+    </form>
+  </dialog>
+
   <div class="admin-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

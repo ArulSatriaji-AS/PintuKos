@@ -127,6 +127,10 @@
   function showPanel(tab) {
     const validTabs = ['ringkasan', 'kos', 'penghuni', 'chat', 'akun'];
     activeTab = validTabs.includes(tab) ? tab : 'ringkasan';
+    if (activeTab === 'chat') {
+      activeChatKosId = '';
+      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
+    }
     document.querySelectorAll('[data-owner-panel]').forEach((panel) => {
       panel.hidden = panel.dataset.ownerPanel !== activeTab;
     });
@@ -360,40 +364,53 @@
     const threads = Object.entries(chats).filter(([, messages]) => Array.isArray(messages) && messages.length > 0);
     if (threads.length === 0) {
       threadList.innerHTML = '<div class="owner-chat-empty">Belum ada obrolan.<br>Pesan calon penghuni akan muncul di sini.</div>';
-      room.innerHTML = '<div class="owner-chat-empty">Belum ada pesan yang perlu dibalas.</div>';
       activeChatKosId = '';
+      room.innerHTML = '<div class="owner-chat-placeholder"><span aria-hidden="true">▤</span><strong>Pilih obrolan calon penghuni</strong><small>Percakapan dari pencari kos akan muncul di sini.</small></div>';
+      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
       return;
     }
-    if (!threads.some(([kosId]) => kosId === activeChatKosId)) activeChatKosId = threads[0][0];
+    if (!threads.some(([kosId]) => kosId === activeChatKosId)) activeChatKosId = '';
     threadList.innerHTML = threads.map(([kosId, messages]) => {
       const lastMessage = messages[messages.length - 1] || {};
       const booking = bookings.find((item) => item.kosId === kosId);
-      const label = booking?.tenantName || booking?.userName || 'Calon penghuni';
+      const firstCustomerMessage = messages.find((message) => message.sender === 'user' && message.senderName);
+      const label = firstCustomerMessage?.senderName || booking?.tenantName || booking?.userName || 'Calon penghuni';
+      const preview = lastMessage.type === 'kos_card' ? lastMessage.text || 'Menanyakan detail kos' : lastMessage.text || 'Pesan baru';
       return `
         <button class="owner-chat-thread ${kosId === activeChatKosId ? 'is-active' : ''}" type="button" data-chat-kos="${escapeHtml(kosId)}">
           <span class="owner-chat-avatar">${escapeHtml(getInitial(label))}</span>
-          <span class="owner-chat-thread-copy"><strong>${escapeHtml(label)}</strong><small>${escapeHtml(lastMessage.text || 'Pesan baru')}</small></span>
+          <span class="owner-chat-thread-copy"><strong>${escapeHtml(label)}</strong><small>${escapeHtml(preview)}</small></span>
         </button>
       `;
     }).join('');
     threadList.querySelectorAll('[data-chat-kos]').forEach((button) => {
       button.addEventListener('click', () => {
         activeChatKosId = button.dataset.chatKos;
+        document.querySelector('.owner-chat-layout').classList.add('is-room-open');
         renderChat();
       });
     });
 
     const selected = threads.find(([kosId]) => kosId === activeChatKosId);
-    if (!selected) return;
+    if (!selected) {
+      room.innerHTML = '<div class="owner-chat-placeholder"><span aria-hidden="true">▤</span><strong>Pilih obrolan calon penghuni</strong><small>Klik salah satu percakapan di sebelah kiri untuk melihat isi pesan.</small></div>';
+      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
+      return;
+    }
     const [kosId, messages] = selected;
     const booking = bookings.find((item) => item.kosId === kosId);
     const property = properties.find((item) => item.id === kosId);
-    const kosName = booking?.kosName || property?.name || 'Kos';
-    const tenantName = booking?.tenantName || booking?.userName || 'Calon penghuni';
+    const openingCard = messages.find((message) => message.type === 'kos_card' && message.kos);
+    const kosName = openingCard?.kos?.name || booking?.kosName || property?.name || 'Kos';
+    const firstCustomerMessage = messages.find((message) => message.sender === 'user' && message.senderName);
+    const tenantName = firstCustomerMessage?.senderName || booking?.tenantName || booking?.userName || 'Calon penghuni';
     room.innerHTML = `
-      <div class="owner-chat-room-head"><strong>${escapeHtml(tenantName)}</strong><small>${escapeHtml(kosName)}</small></div>
+      <div class="owner-chat-room-head">
+        <button class="owner-chat-back" type="button" aria-label="Kembali ke daftar obrolan">←</button>
+        <div><strong>${escapeHtml(tenantName)}</strong><small>${escapeHtml(kosName)}</small></div>
+      </div>
       <div class="owner-chat-messages" id="owner-chat-messages">
-        ${messages.map((message) => `<div class="owner-chat-bubble ${message.sender === 'owner' ? 'is-owner' : ''}">${escapeHtml(message.text)}<time>${escapeHtml(message.time || '')}</time></div>`).join('')}
+        ${messages.map(renderOwnerMessage).join('')}
       </div>
       <div class="owner-quick-replies">
         <button type="button" data-owner-quick="Kamar masih tersedia, silakan ajukan sewa lewat PintuKos ya.">Kamar masih tersedia</button>
@@ -404,6 +421,11 @@
     `;
     const messagesBox = room.querySelector('#owner-chat-messages');
     messagesBox.scrollTop = messagesBox.scrollHeight;
+    room.querySelector('.owner-chat-back').addEventListener('click', () => {
+      activeChatKosId = '';
+      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
+      renderChat();
+    });
     room.querySelectorAll('[data-owner-quick]').forEach((button) => {
       button.addEventListener('click', () => sendOwnerMessage(button.dataset.ownerQuick));
     });
@@ -411,6 +433,30 @@
       event.preventDefault();
       sendOwnerMessage(new FormData(event.currentTarget).get('message'));
     });
+  }
+
+  function renderOwnerMessage(message) {
+    const ownerMessage = message.sender === 'owner';
+    let content = escapeHtml(message.text || '');
+    if (message.type === 'kos_card' && message.kos && typeof message.kos === 'object') {
+      const kos = message.kos;
+      const imagePath = String(kos.image || '');
+      const image = imagePath.startsWith('assets/') || /^data:image\/(?:jpeg|png|webp);base64,/i.test(imagePath)
+        ? imagePath
+        : 'assets/PintuuKos_2.png';
+      content = `
+        <article class="owner-product-card">
+          <img src="${escapeHtml(image)}" alt="Foto ${escapeHtml(kos.name || 'kos')}" loading="lazy">
+          <div class="owner-product-card-details">
+            <span>${escapeHtml(kos.type || 'Kos')}</span>
+            <strong>${escapeHtml(kos.name || 'Kos')}</strong>
+            <small>${escapeHtml(kos.location || '')}</small>
+            <b>${rupiah(kos.price)} / bulan</b>
+          </div>
+        </article>
+      `;
+    }
+    return `<div class="owner-chat-bubble ${ownerMessage ? 'is-owner' : ''}">${content}<time>${escapeHtml(message.time || '')}</time></div>`;
   }
 
   function sendOwnerMessage(value) {
@@ -431,6 +477,13 @@
     renderSummary();
     if (activeTab === 'chat') renderChat();
   }
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== BOOKINGS_KEY && event.key !== CHATS_KEY && event.key !== null) return;
+    bookings = readArray(BOOKINGS_KEY);
+    chats = readObject(CHATS_KEY);
+    renderAll();
+  });
 
   function openKosDialog() {
     document.querySelector('#owner-kos-feedback').hidden = true;

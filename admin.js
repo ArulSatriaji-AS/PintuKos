@@ -5,6 +5,7 @@
   const USERS_KEY = 'pintukos_users';
   const KOS_KEY = 'pintukos_kos_list';
   const BOOKINGS_KEY = 'pintukos_bookings';
+  const ADMIN_CHATS_KEY = 'pintukos_admin_chats';
   const COLLAPSED_KEY = 'pintukos_sidebar_collapsed';
   const user = readCurrentUser();
 
@@ -16,17 +17,21 @@
   let users = readArray(USERS_KEY);
   let kosList = readArray(KOS_KEY);
   let bookings = readArray(BOOKINGS_KEY);
+  let adminChats = readObject(ADMIN_CHATS_KEY);
+  let activeChatEmail = null;
   let toastTimer;
+
   const activeEmail = String(user.email || '').toLowerCase();
   if (!users.some((account) => String(account.email || '').toLowerCase() === activeEmail)) {
     users.push({ name: user.name || 'Admin PintuKos', email: activeEmail, role: 'Admin', provider: user.provider || 'local' });
-    writeArray(USERS_KEY, users);
+    writeJson(USERS_KEY, users);
   }
 
   const titles = {
     ringkasan: 'Ringkasan',
     kos: 'Kelola Kos',
     pengguna: 'Pengguna',
+    chat: 'Chat Bantuan',
     transaksi: 'Transaksi',
     akun: 'Akun'
   };
@@ -43,27 +48,34 @@
   function readArray(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || '[]');
-      if (Array.isArray(value)) return value;
-      showToast(`Data ${key} formatnya tidak sesuai.`);
+      return Array.isArray(value) ? value : [];
     } catch (_) {
-      showToast(`Data ${key} tidak bisa dibaca dari penyimpanan browser.`);
+      return [];
     }
-    return [];
   }
 
-  function writeArray(key, value) {
+  function readObject(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeJson(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
       return true;
     } catch (_) {
-      showToast('Perubahan tidak tersimpan. Periksa ruang penyimpanan browser lalu coba lagi.');
+      showToast('Perubahan tidak tersimpan. Periksa ruang penyimpanan browser.');
       return false;
     }
   }
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
     })[char]);
   }
 
@@ -77,6 +89,11 @@
 
   function formatPrice(value) {
     return `Rp${new Intl.NumberFormat('id-ID').format(Number(value) || 0)}`;
+  }
+
+  function nowTimeLabel() {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}.${String(now.getMinutes()).padStart(2, '0')}`;
   }
 
   function dateLabel(value) {
@@ -116,7 +133,12 @@
         <div class="admin-list-main">
           <h3>${escapeHtml(kos.name || 'Kos tanpa nama')}</h3>
           <p>${escapeHtml(kos.address || kos.location || 'Alamat belum tersedia')} · ${escapeHtml(kos.ownerEmail || 'Pemilik belum tercatat')}</p>
-          <div class="admin-list-meta"><span>${formatPrice(kos.price)} / bulan</span><span>·</span><span>${Number(kos.totalRooms || kos.rooms) || 0} kamar</span><span class="admin-status ${isApproved(kos) ? 'is-approved' : 'is-pending'}">${escapeHtml(status)}</span></div>
+          <div class="admin-list-meta">
+            <span>${formatPrice(kos.price)} / bulan</span>
+            <span>·</span>
+            <span>${Number(kos.totalRooms || kos.roomsLeft || kos.rooms) || 0} kamar</span>
+            <span class="admin-status ${isApproved(kos) ? 'is-approved' : 'is-pending'}">${escapeHtml(status)}</span>
+          </div>
         </div>
         <div class="admin-card-actions">
           ${isApproved(kos) ? '' : `<button class="admin-button" type="button" data-approve-kos>${compact ? 'Verifikasi' : 'Setujui / Verifikasi'}</button>`}
@@ -138,13 +160,138 @@
     const filter = document.querySelector('#admin-user-filter').value;
     const visible = users.filter((account) => filter === 'semua' || account.role === filter);
     document.querySelector('#admin-user-list').innerHTML = visible.length ? visible.map((account) => {
-      const active = String(account.email || '').toLowerCase() === String(user.email || '').toLowerCase();
+      const active = String(account.email || '').toLowerCase() === activeEmail;
       return `
         <article class="admin-list-card" data-user-email="${escapeHtml(account.email)}">
-          <div class="admin-list-main"><h3>${escapeHtml(account.name || 'Pengguna')}</h3><p>${escapeHtml(account.email || 'Email tidak tersedia')}</p><div class="admin-list-meta"><span class="admin-status is-muted">${escapeHtml(account.role || 'Peran belum diatur')}</span>${active ? '<span>Akun aktif</span>' : ''}</div></div>
-          <div class="admin-card-actions"><button class="admin-button admin-button-secondary" type="button" data-delete-user ${active ? 'disabled title="Akun yang sedang digunakan tidak dapat dihapus"' : ''}>Hapus Akun</button></div>
+          <div class="admin-list-main">
+            <h3>${escapeHtml(account.name || 'Pengguna')}</h3>
+            <p>${escapeHtml(account.email || 'Email tidak tersedia')}</p>
+            <div class="admin-list-meta">
+              <span class="admin-status is-muted">${escapeHtml(account.role || 'Peran belum diatur')}</span>
+              ${active ? '<span>Akun aktif</span>' : ''}
+            </div>
+          </div>
+          <div class="admin-card-actions">
+            ${active ? '' : `<button class="admin-button admin-button-secondary" type="button" data-chat-user="${escapeHtml(account.email)}">Chat</button>`}
+            <button class="admin-button admin-button-secondary" type="button" data-delete-user ${active ? 'disabled title="Akun yang sedang digunakan tidak dapat dihapus"' : ''}>Hapus Akun</button>
+          </div>
         </article>`;
     }).join('') : '<div class="admin-empty">Belum ada akun untuk filter ini.</div>';
+  }
+
+  function updateChatBadge() {
+    const threads = Object.values(adminChats);
+    const unreadTotal = threads.reduce((sum, item) => sum + (Number(item?.unreadByAdmin) || 0), 0);
+    const badgeEl = document.querySelector('#admin-chat-badge');
+    if (badgeEl) badgeEl.textContent = String(unreadTotal || threads.length);
+  }
+
+  function renderChatList() {
+    const threads = Object.values(adminChats);
+    document.querySelector('#admin-chat-total').textContent = `${threads.length} obrolan`;
+    updateChatBadge();
+
+    const listEl = document.querySelector('#admin-chat-list');
+    if (!threads.length) {
+      listEl.innerHTML = '<div class="admin-empty">Belum ada pesan masuk dari pencari kos atau pemilik kos. Klik <strong>+ Mulai Chat</strong> untuk menghubungi pengguna.</div>';
+      return;
+    }
+
+    listEl.innerHTML = threads.map((thread) => {
+      const email = String(thread.userEmail || '').toLowerCase();
+      const isSelected = email === activeChatEmail;
+      const messages = Array.isArray(thread.messages) ? thread.messages : [];
+      const lastMsg = messages[messages.length - 1];
+      const initial = (thread.userName || 'U').trim().charAt(0).toUpperCase();
+      return `
+        <button class="admin-chat-item ${isSelected ? 'is-active' : ''}" type="button" data-open-chat="${escapeHtml(email)}">
+          <span class="admin-chat-avatar">${escapeHtml(initial)}</span>
+          <span class="admin-chat-item-body">
+            <span class="admin-chat-item-top">
+              <strong>${escapeHtml(thread.userName || email)}</strong>
+              <span class="admin-status is-muted">${escapeHtml(thread.userRole || 'Pengguna')}</span>
+            </span>
+            <p class="admin-chat-item-preview">${escapeHtml(lastMsg ? lastMsg.text : 'Belum ada isi pesan.')}</p>
+          </span>
+          ${thread.unreadByAdmin ? '<span class="admin-chat-unread-dot" aria-label="Pesan baru"></span>' : ''}
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderActiveChatRoom() {
+    const shell = document.querySelector('#admin-chat-shell');
+    const placeholder = document.querySelector('#admin-chat-placeholder');
+    const room = document.querySelector('#admin-chat-room');
+
+    if (!activeChatEmail || !adminChats[activeChatEmail]) {
+      shell.classList.remove('is-chat-open');
+      placeholder.hidden = false;
+      room.hidden = true;
+      return;
+    }
+
+    const thread = adminChats[activeChatEmail];
+    if (thread.unreadByAdmin) {
+      thread.unreadByAdmin = 0;
+      writeJson(ADMIN_CHATS_KEY, adminChats);
+      renderChatList();
+    }
+
+    shell.classList.add('is-chat-open');
+    placeholder.hidden = true;
+    room.hidden = false;
+
+    const initial = (thread.userName || 'U').trim().charAt(0).toUpperCase();
+    document.querySelector('#admin-chat-avatar').textContent = initial;
+    document.querySelector('#admin-chat-user-name').textContent = thread.userName || thread.userEmail;
+    document.querySelector('#admin-chat-user-meta').textContent = `${thread.userRole || 'Pengguna'} · ${thread.userEmail}`;
+
+    const messages = Array.isArray(thread.messages) ? thread.messages : [];
+    const box = document.querySelector('#admin-chat-messages');
+    box.innerHTML = messages.length
+      ? messages.map((m) => `
+          <div class="admin-bubble ${m.sender === 'admin' ? 'is-admin' : 'is-user'}">
+            <span>${escapeHtml(m.text)}</span>
+            <time>${escapeHtml(m.time || '')}</time>
+          </div>
+        `).join('')
+      : '<div class="admin-empty">Mulai percakapan dengan mengirim pesan di bawah.</div>';
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function openOrCreateChat(email) {
+    const normalized = String(email || '').trim().toLowerCase();
+    if (!normalized) return;
+    const foundUser = users.find((u) => String(u.email || '').toLowerCase() === normalized);
+    if (!adminChats[normalized]) {
+      adminChats[normalized] = {
+        userEmail: normalized,
+        userName: foundUser?.name || normalized.split('@')[0],
+        userRole: foundUser?.role || 'Pengguna',
+        unreadByAdmin: 0,
+        messages: []
+      };
+      writeJson(ADMIN_CHATS_KEY, adminChats);
+    }
+    activeChatEmail = normalized;
+    showPanel('chat');
+    renderChatList();
+    renderActiveChatRoom();
+  }
+
+  function sendAdminMessage(text) {
+    const clean = String(text || '').trim();
+    if (!clean || !activeChatEmail || !adminChats[activeChatEmail]) return;
+    adminChats[activeChatEmail].messages.push({
+      sender: 'admin',
+      text: clean,
+      time: nowTimeLabel()
+    });
+    adminChats[activeChatEmail].unreadByUser = (Number(adminChats[activeChatEmail].unreadByUser) || 0) + 1;
+    writeJson(ADMIN_CHATS_KEY, adminChats);
+    renderChatList();
+    renderActiveChatRoom();
   }
 
   function paymentLabel(booking) {
@@ -191,11 +338,14 @@
     document.querySelectorAll('[data-admin-tab]').forEach((button) => {
       const active = button.dataset.adminTab === target;
       button.classList.toggle('is-active', active);
-      if (button.hasAttribute('aria-selected')) button.setAttribute('aria-selected', String(active));
     });
     document.querySelector('#admin-page-title').textContent = titles[target];
     if (target === 'kos') renderKos();
     if (target === 'pengguna') renderUsers();
+    if (target === 'chat') {
+      renderChatList();
+      renderActiveChatRoom();
+    }
     if (target === 'transaksi') renderBookings();
   }
 
@@ -203,9 +353,11 @@
     users = readArray(USERS_KEY);
     kosList = readArray(KOS_KEY);
     bookings = readArray(BOOKINGS_KEY);
+    adminChats = readObject(ADMIN_CHATS_KEY);
     renderSummary();
     renderKos();
     renderUsers();
+    renderChatList();
     renderBookings();
   }
 
@@ -217,50 +369,123 @@
     if (event.target.closest('[data-approve-kos]')) {
       kos.status = 'Disetujui';
       kos.verified = true;
-      if (writeArray(KOS_KEY, kosList)) {
+      if (writeJson(KOS_KEY, kosList)) {
         refresh();
         showToast('Kos berhasil diverifikasi.');
       }
     } else if (event.target.closest('[data-delete-kos]') && window.confirm(`Hapus ${kos.name || 'kos ini'}?`)) {
       kosList = kosList.filter((item) => String(item.id) !== card.dataset.kosId);
-      if (writeArray(KOS_KEY, kosList)) {
+      if (writeJson(KOS_KEY, kosList)) {
         refresh();
         showToast('Data kos berhasil dihapus.');
       }
     }
   }
 
-  document.querySelectorAll('[data-admin-tab]').forEach((button) => button.addEventListener('click', () => showPanel(button.dataset.adminTab)));
+  document.querySelectorAll('[data-admin-tab]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (button.dataset.adminTab === 'chat') activeChatEmail = null;
+      showPanel(button.dataset.adminTab);
+    });
+  });
+
   document.querySelector('#admin-kos-filter').addEventListener('change', renderKos);
   document.querySelector('#admin-user-filter').addEventListener('change', renderUsers);
-
   document.querySelector('#admin-kos-list').addEventListener('click', handleKosAction);
   document.querySelector('#admin-pending-list').addEventListener('click', handleKosAction);
 
   document.querySelector('#admin-user-list').addEventListener('click', (event) => {
+    const chatBtn = event.target.closest('[data-chat-user]');
+    if (chatBtn) {
+      openOrCreateChat(chatBtn.dataset.chatUser);
+      return;
+    }
     const button = event.target.closest('[data-delete-user]');
     const card = event.target.closest('[data-user-email]');
     if (!button || button.disabled || !card || !window.confirm(`Hapus akun ${card.dataset.userEmail}?`)) return;
     users = users.filter((account) => String(account.email || '').toLowerCase() !== card.dataset.userEmail.toLowerCase());
-    if (writeArray(USERS_KEY, users)) {
+    if (writeJson(USERS_KEY, users)) {
       refresh();
-      showToast('Akun berhasil dihapus dari daftar lokal.');
+      showToast('Akun berhasil dihapus.');
     }
   });
 
-  document.querySelector('#admin-sidebar-toggle').addEventListener('click', (event) => {
-    const collapsed = document.body.classList.toggle('sidebar-collapsed');
-    event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
-    event.currentTarget.setAttribute('aria-label', collapsed ? 'Buka sidebar' : 'Ciutkan sidebar');
+  // Event Chat Admin
+  document.querySelector('#admin-chat-list').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-open-chat]');
+    if (!btn) return;
+    activeChatEmail = btn.dataset.openChat;
+    renderChatList();
+    renderActiveChatRoom();
+  });
+
+  document.querySelector('#admin-chat-back').addEventListener('click', () => {
+    activeChatEmail = null;
+    renderChatList();
+    renderActiveChatRoom();
+  });
+
+  document.querySelector('#admin-chat-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = document.querySelector('#admin-chat-input');
+    sendAdminMessage(input.value);
+    input.value = '';
+  });
+
+  document.querySelectorAll('[data-admin-quick-reply]').forEach((btn) => {
+    btn.addEventListener('click', () => sendAdminMessage(btn.dataset.adminQuickReply));
+  });
+
+  const newChatDialog = document.querySelector('#admin-new-chat-dialog');
+  document.querySelector('#admin-new-chat-btn').addEventListener('click', () => {
+    const nonAdmins = users.filter((u) => u.role !== 'Admin');
+    if (!nonAdmins.length) {
+      showToast('Belum ada akun Pencari Kos atau Pemilik Kos yang terdaftar.');
+      return;
+    }
+    const select = document.querySelector('#admin-new-chat-select');
+    select.innerHTML = nonAdmins.map((u) => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.name || u.email)} (${escapeHtml(u.role)})</option>`).join('');
+    if (typeof newChatDialog.showModal === 'function') newChatDialog.showModal();
+    else newChatDialog.setAttribute('open', '');
+  });
+
+  document.querySelector('#admin-new-chat-close').addEventListener('click', () => {
+    if (typeof newChatDialog.close === 'function') newChatDialog.close();
+    else newChatDialog.removeAttribute('open');
+  });
+
+  document.querySelector('#admin-new-chat-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const selectedEmail = document.querySelector('#admin-new-chat-select').value;
+    if (typeof newChatDialog.close === 'function') newChatDialog.close();
+    else newChatDialog.removeAttribute('open');
+    openOrCreateChat(selectedEmail);
+  });
+
+  // Sidebar Collapse Toggle
+  function syncSidebarState(collapsed) {
+    document.body.classList.toggle('sidebar-collapsed', collapsed);
+    const toggle = document.querySelector('#admin-sidebar-toggle');
+    const brand = document.querySelector('#admin-sidebar-brand');
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.setAttribute('aria-label', collapsed ? 'Buka sidebar' : 'Ciutkan sidebar');
+    brand.title = collapsed ? 'Buka Sidebar' : 'PintuKos';
+    brand.setAttribute('aria-label', collapsed ? 'Buka Sidebar' : 'PintuKos');
+  }
+
+  document.querySelector('#admin-sidebar-toggle').addEventListener('click', () => {
+    const collapsed = !document.body.classList.contains('sidebar-collapsed');
+    syncSidebarState(collapsed);
     try { localStorage.setItem(COLLAPSED_KEY, String(collapsed)); } catch (_) {}
   });
+
   document.querySelector('#admin-sidebar-brand').addEventListener('click', (event) => {
     if (!document.body.classList.contains('sidebar-collapsed')) return;
     event.preventDefault();
-    document.body.classList.remove('sidebar-collapsed');
-    document.querySelector('#admin-sidebar-toggle').setAttribute('aria-expanded', 'true');
+    syncSidebarState(false);
     try { localStorage.setItem(COLLAPSED_KEY, 'false'); } catch (_) {}
   });
+
   document.querySelector('#admin-logout').addEventListener('click', () => {
     try {
       localStorage.removeItem(USER_KEY);
@@ -270,16 +495,18 @@
     }
   });
 
+  // Sinkronkan real-time jika ada pesan baru masuk dari tab Pencari Kos / Pemilik Kos
+  window.addEventListener('storage', (event) => {
+    if ([USERS_KEY, KOS_KEY, BOOKINGS_KEY, ADMIN_CHATS_KEY].includes(event.key)) {
+      refresh();
+      if (activeChatEmail) renderActiveChatRoom();
+    }
+  });
+
   try {
-    const collapsed = localStorage.getItem(COLLAPSED_KEY) === 'true';
-    document.body.classList.toggle('sidebar-collapsed', collapsed);
-    const toggle = document.querySelector('#admin-sidebar-toggle');
-    toggle.setAttribute('aria-expanded', String(!collapsed));
-    toggle.setAttribute('aria-label', collapsed ? 'Buka sidebar' : 'Ciutkan sidebar');
-    const brand = document.querySelector('#admin-sidebar-brand');
-    brand.title = collapsed ? 'Buka Sidebar' : 'PintuKos';
-    brand.setAttribute('aria-label', collapsed ? 'Buka Sidebar' : 'PintuKos');
+    syncSidebarState(localStorage.getItem(COLLAPSED_KEY) === 'true');
   } catch (_) {}
+
   renderIdentity();
   refresh();
   showPanel('ringkasan');

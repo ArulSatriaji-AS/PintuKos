@@ -180,6 +180,23 @@
     }, {});
   }
 
+  function mergeStoredChats(remoteValue, localValue) {
+    const merged = getStoredChats(remoteValue);
+    const localChats = getStoredChats(localValue);
+    Object.entries(localChats).forEach(([kosId, messages]) => {
+      if (!Array.isArray(merged[kosId])) merged[kosId] = [];
+      messages.forEach((message) => {
+        const duplicate = merged[kosId].some((stored) => (
+          message.id
+            ? stored.id === message.id
+            : JSON.stringify(stored) === JSON.stringify(message)
+        ));
+        if (!duplicate) merged[kosId].push(message);
+      });
+    });
+    return merged;
+  }
+
   function normalizeBookingDates(booking) {
     const tanggalMasuk = booking.tanggal_masuk || booking.startDate || '';
     const months = Number(booking.months) || 1;
@@ -250,6 +267,22 @@
     } catch (_) {}
   }
 
+  window.addEventListener('storage', (event) => {
+    if (event.key !== CHATS_KEY && event.key !== CHATS_USER_KEY) return;
+    if (!currentUser?.email) return;
+    try {
+      chats = localStorage.getItem(CHATS_USER_KEY) === currentUser.email
+        ? getStoredChats(JSON.parse(localStorage.getItem(CHATS_KEY) || 'null'))
+        : {};
+      updateBadgesAndStats();
+      if (!panels.chat.hidden) renderChatRoom();
+    } catch (_) {
+      chats = {};
+      updateBadgesAndStats();
+      if (!panels.chat.hidden) renderChatRoom();
+    }
+  });
+
   function saveUserAndAccount(user) {
     const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
     const normalizedEmail = String(user.email || '').trim().toLowerCase();
@@ -287,9 +320,8 @@
       if (currentUser?.email) {
         favorites = new Set(data.favorites || []);
         bookings = Array.isArray(data.bookings) ? data.bookings.map(normalizeBookingDates) : [];
-        const savedEmptyThreads = Object.fromEntries(Object.entries(chats)
-          .filter(([, messages]) => Array.isArray(messages) && messages.length === 0));
-        chats = Object.assign(getStoredChats(data.chats), savedEmptyThreads);
+        const savedLocalChats = chats;
+        chats = mergeStoredChats(data.chats, savedLocalChats);
         saveLocalAll();
       }
 
@@ -323,7 +355,7 @@
   }
 
   function updateBadgesAndStats() {
-    const wishCount = favorites.size;
+    const wishCount = currentUser ? favorites.size : 0;
     const activeSewaCount = bookings.filter((b) => b.paid).length;
     const totalSewaCount = bookings.length;
     const chatCount = KOS_DATA.filter((kos) => Object.prototype.hasOwnProperty.call(chats, kos.id)).length;
@@ -417,6 +449,11 @@
   // TAB 1: BERANDA
   // =========================================================
   function toggleKosFavorite(kosId) {
+    if (!currentUser) {
+      pendingDashAction = { type: 'save-favorite', kosId };
+      openAuthModal('login', 'Pencari Kos');
+      return;
+    }
     const willSave = !favorites.has(kosId);
     if (willSave) favorites.add(kosId);
     else favorites.delete(kosId);
@@ -441,7 +478,7 @@
   }
 
   function createKosCard(kos) {
-    const isFav = favorites.has(kos.id);
+    const isFav = Boolean(currentUser && favorites.has(kos.id));
     const article = document.createElement('article');
     article.className = 'kos-card';
     article.tabIndex = 0;
@@ -652,7 +689,7 @@
   // TAB 2: WISHLIST
   // =========================================================
   function renderWishlist() {
-    const savedList = KOS_DATA.filter((k) => favorites.has(k.id));
+    const savedList = currentUser ? KOS_DATA.filter((k) => favorites.has(k.id)) : [];
     const grid = document.querySelector('#dash-wishlist-grid');
     const empty = document.querySelector('#wishlist-empty');
     const summary = document.querySelector('#wishlist-summary');
@@ -665,6 +702,10 @@
       grid.replaceChildren();
       empty.hidden = false;
       summary.hidden = true;
+      empty.querySelector('p').textContent = currentUser
+        ? 'Belum ada kos yang disimpan ke wishlist.'
+        : 'Masuk untuk menyimpan kos favorit.';
+      document.querySelector('#wishlist-explore-btn').textContent = currentUser ? 'Jelajahi Kos Sekarang' : 'Masuk / Daftar';
       return;
     }
 
@@ -713,7 +754,10 @@
     }));
   }
 
-  document.querySelector('#wishlist-explore-btn').addEventListener('click', () => switchTab('beranda'));
+  document.querySelector('#wishlist-explore-btn').addEventListener('click', () => {
+    if (currentUser) switchTab('beranda');
+    else openAuthModal('login', 'Pencari Kos');
+  });
 
   // =========================================================
   // TAB 3: CHAT
@@ -753,6 +797,46 @@
     }));
   }
 
+  function renderChatMessage(message) {
+    const bubble = document.createElement('div');
+    bubble.className = `chat-bubble ${message.sender === 'user' ? 'from-user' : 'from-owner'}`;
+    if (message.type === 'kos_card' && message.kos && typeof message.kos === 'object') {
+      bubble.classList.add('chat-bubble-product');
+      const kos = message.kos;
+      const card = document.createElement('article');
+      card.className = 'chat-kos-card';
+      const image = document.createElement('img');
+      image.alt = `Foto ${kos.name || 'kos'}`;
+      image.loading = 'lazy';
+      const imagePath = String(kos.image || '');
+      image.src = imagePath.startsWith('assets/') || imagePath.startsWith('data:image/')
+        ? imagePath
+        : 'assets/PintuuKos_2.png';
+      const details = document.createElement('div');
+      details.className = 'chat-kos-card-details';
+      const type = document.createElement('span');
+      type.textContent = String(kos.type || 'Kos');
+      const name = document.createElement('strong');
+      name.textContent = String(kos.name || 'Kos');
+      const location = document.createElement('small');
+      location.textContent = String(kos.location || '');
+      const price = document.createElement('b');
+      price.textContent = `${formatRupiah(Number(kos.price) || 0)} / bulan`;
+      details.append(type, name, location, price);
+      card.append(image, details);
+      bubble.append(card);
+    } else {
+      const text = document.createElement('span');
+      text.textContent = String(message.text || '');
+      bubble.append(text);
+    }
+    const time = document.createElement('span');
+    time.className = 'chat-time';
+    time.textContent = `${message.time || ''}${message.sender === 'user' ? ' ✓✓' : ''}`;
+    bubble.append(time);
+    return bubble;
+  }
+
   function renderChatRoom() {
     const shell = document.querySelector('#chat-shell');
     const emptyState = document.querySelector('#chat-empty-state');
@@ -788,13 +872,7 @@
 
     const msgsEl = document.querySelector('#chat-messages');
     const history = chats[kos.id] || [];
-    msgsEl.replaceChildren(...history.map((m) => {
-      const bubble = document.createElement('div');
-      bubble.className = `chat-bubble ${m.sender === 'user' ? 'from-user' : 'from-owner'}`;
-      const checkMark = m.sender === 'user' ? ' ✓✓' : '';
-      bubble.innerHTML = `${m.text}<span class="chat-time">${m.time}${checkMark}</span>`;
-      return bubble;
-    }));
+    msgsEl.replaceChildren(...history.map(renderChatMessage));
     msgsEl.scrollTop = msgsEl.scrollHeight;
 
     renderChatThreads();
@@ -1441,8 +1519,11 @@
     }
     renderAuthState();
     renderAkun();
+    renderKosGrid();
+    if (!panels.wishlist.hidden) renderWishlist();
     closeAuthModal();
     await syncFromTurso();
+    if (!panels.wishlist.hidden) renderWishlist();
     showToast(`Selamat datang, ${currentUser.name}!`);
 
     if (pendingDashAction) {
@@ -1452,6 +1533,8 @@
         sendChatMessage(act.text);
       } else if (act.type === 'open-chat') {
         openChatForKos(act.kosId);
+      } else if (act.type === 'save-favorite' && !favorites.has(act.kosId)) {
+        toggleKosFavorite(act.kosId);
       } else if (act.type === 'go-detail') {
         window.location.href = `detail.html?kos=${encodeURIComponent(act.kosId)}`;
       }

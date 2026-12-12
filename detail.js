@@ -13,8 +13,18 @@
   function saveUserAndAccount(user) {
     const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
     const normalizedEmail = String(user.email || '').trim().toLowerCase();
-    const account = { name: user.name, email: normalizedEmail, role: user.role, provider: user.provider || 'local' };
     const index = accounts.findIndex((item) => String(item.email || '').toLowerCase() === normalizedEmail);
+    const existingAccount = index >= 0 ? accounts[index] : null;
+    user.photo = Object.prototype.hasOwnProperty.call(user, 'photo')
+      ? user.photo || ''
+      : existingAccount?.photo || '';
+    const account = {
+      name: user.name,
+      email: normalizedEmail,
+      role: user.role,
+      provider: user.provider || 'local',
+      photo: user.photo
+    };
     if (index >= 0) accounts[index] = { ...accounts[index], ...account };
     else accounts.push(account);
     localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
@@ -298,7 +308,7 @@
 
   function updateBadges() {
     const counts = {
-      wishlist: favorites.size,
+      wishlist: currentUser ? favorites.size : 0,
       bookings: bookings.length,
       chat: Object.keys(chats).length
     };
@@ -349,14 +359,22 @@
 
   const favBtn = document.querySelector('#detail-fav-btn');
   function updateWishlistButton() {
-    const isFav = favorites.has(activeKos.id);
+    const isFav = Boolean(currentUser && favorites.has(activeKos.id));
     favBtn.setAttribute('aria-pressed', String(isFav));
     document.querySelector('#detail-fav-icon').textContent = isFav ? '♥' : '♡';
     document.querySelector('#detail-fav-label').textContent = isFav ? 'Tersimpan' : 'Simpan Kos';
   }
 
-  favBtn.addEventListener('click', () => {
-    const willSave = !favorites.has(activeKos.id);
+  function toggleActiveKosFavorite() {
+    if (!currentUser) {
+      pendingAction = { type: 'favorite', saved: true };
+      openAuthModal('login', 'Pencari Kos');
+      return;
+    }
+    setActiveKosFavorite(!favorites.has(activeKos.id));
+  }
+
+  function setActiveKosFavorite(willSave) {
     if (willSave) favorites.add(activeKos.id);
     else favorites.delete(activeKos.id);
     saveFavorites();
@@ -375,7 +393,9 @@
         })
       }).catch(() => {});
     }
-  });
+  }
+
+  favBtn.addEventListener('click', toggleActiveKosFavorite);
 
   const durationSelectEl = document.querySelector('#duration-custom-select');
   const durationTrigger = durationSelectEl.querySelector('.custom-select-trigger');
@@ -543,10 +563,39 @@
   }
 
   function goToOwnerChat() {
+    if (!currentUser) return;
+    if (!Array.isArray(chats[activeKos.id])) chats[activeKos.id] = [];
+    const now = new Date();
+    chats[activeKos.id].push({
+      id: `kos-card-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      sender: 'user',
+      type: 'kos_card',
+      text: `Menanyakan kos: ${activeKos.name}`,
+      time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.'),
+      senderName: currentUser.name || 'Calon penghuni',
+      senderEmail: currentUser.email || '',
+      kos: {
+        id: activeKos.id,
+        image: activeKos.image,
+        name: activeKos.name,
+        type: activeKos.type,
+        location: activeKos.location,
+        price: activeKos.price
+      }
+    });
+    try {
+      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+      if (currentUser.email) localStorage.setItem(CHATS_USER_KEY, currentUser.email);
+    } catch (_) {}
     window.location.href = `dashboard.html?tab=chat&kos=${encodeURIComponent(activeKos.id)}`;
   }
 
   async function completeBooking(payload) {
+    if (!currentUser) {
+      pendingAction = { type: 'booking', payload };
+      openAuthModal('login', 'Pencari Kos');
+      return;
+    }
     const idNum = 101 + bookings.length;
     const newBooking = {
       id: `BK-${idNum}`,
@@ -608,7 +657,11 @@
         await completeBooking(action.payload);
       } else if (action.type === 'chat') {
         goToOwnerChat();
+      } else if (action.type === 'favorite') {
+        setActiveKosFavorite(action.saved);
       }
+    } else {
+      window.location.href = 'dashboard.html';
     }
   }
 
@@ -628,12 +681,6 @@
       months: selectedDuration,
       total: activeKos.price * selectedDuration
     };
-
-    if (!currentUser) {
-      pendingAction = { type: 'booking', payload };
-      openAuthModal('login', 'Pencari Kos');
-      return;
-    }
 
     await completeBooking(payload);
   });
@@ -667,7 +714,11 @@
       showAuthFeedback('Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.');
       return;
     }
-    window.location.href = role === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html';
+    if (role === 'Pemilik Kos') {
+      window.location.href = 'owner.html';
+      return;
+    }
+    finalizeLogin(user);
   });
 
   authSwitchEl.addEventListener('click', (e) => {
@@ -715,9 +766,13 @@
       showAuthFeedback('Sesi tidak bisa disimpan. Coba aktifkan penyimpanan browser lalu ulangi.');
       return;
     }
-    window.location.href = isAdminLogin
-      ? 'admin.html'
-      : (role === 'Pemilik Kos' ? 'owner.html' : 'dashboard.html');
+    if (isAdminLogin) {
+      window.location.href = 'admin.html';
+    } else if (role === 'Pemilik Kos') {
+      window.location.href = 'owner.html';
+    } else {
+      await finalizeLogin(user);
+    }
   });
 
   loadState();

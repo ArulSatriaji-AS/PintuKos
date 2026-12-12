@@ -1,60 +1,138 @@
 .admin-body { min-height: 100vh; color: #0B245B; background: #F1F5F9; }
 .admin-mobile-header { position: fixed; z-index: 20; inset: 0 0 auto; height: 64px; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E2E8F0; background: #fff; }
 .admin-mobile-header img { display: block; width: 128px; height: auto; }
-.admin-mobile-badge, .admin-heading-badge { padding: 7px 10px; border-radius: 999px; color: #0B245B; background: rgba(11,36,91,.1); font-size: 9px; font-weight: 900; letter-spacing: .08em; }
-.admin-sidebar-caption { margin: -8px 8px 0; color: rgba(255,255,255,.72); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
-.admin-body .sidebar-link > span:first-child { width: 20px; flex: 0 0 20px; text-align: center; font-size: 18px; line-height: 1; }
-.admin-sidebar-initial { width: 32px; height: 32px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: #0B245B; background: #fff; font-size: 12px; font-weight: 900; }
-.admin-sidebar-name { min-width: 0; overflow: hidden; color: #fff; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.dash-sidebar .sidebar-footer { display: flex; align-items: center; gap: 9px; }
+.admin-mobile-badge, .admin-heading-badge { padding: 7px 11px; border-radius: 999px; color: #0B245B; background: rgba(11,36,91,.1); font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+
+/* Sidebar Desktop (Konsisten Expanded & Collapsed dengan Dashboard Pencari Kos) */
+.admin-body .dash-sidebar { background: #637388; }
+.admin-body .sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-body .sidebar-brand { display: inline-flex; align-items: center; text-decoration: none; }
+.admin-body .sidebar-logo-icon { display: none; width: 32px; height: 32px; object-fit: contain; }
+.admin-body .sidebar-toggle-btn { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.22); border-radius: 10px; color: #fff; background: rgba(255,255,255,.08); cursor: pointer; transition: background .18s ease; }
+.admin-body .sidebar-toggle-btn:hover { background: rgba(255,255,255,.18); }
+.admin-body .sidebar-toggle-btn svg { width: 17px; height: 17px; }
+
+.admin-body .sidebar-nav { display: flex; flex-direction: column; gap: 6px; }
+.admin-body .sidebar-link { width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 14px; display: flex; align-items: center; gap: 12px; color: #fff; background: transparent; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: background .18s ease, color .18s ease; }
+.admin-body .sidebar-link:hover { background: rgba(255,255,255,.1); }
+.admin-body .sidebar-link.is-active { color: #fff; background: #0B245B; box-shadow: 0 8px 20px rgba(11,36,91,.22); }
+.admin-body .sidebar-link svg { width: 19px; height: 19px; flex: 0 0 19px; }
+.admin-body .sidebar-badge { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; color: #fff; background: rgba(255,255,255,.18); font-size: 11px; font-weight: 700; }
+
+.admin-body .sidebar-footer { margin-top: auto; padding: 10px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.12); }
+.admin-sidebar-initial { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 50%; color: #0B245B; background: #fff; font-size: 12px; font-weight: 800; }
+.admin-sidebar-name { min-width: 0; overflow: hidden; color: #fff; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Konten Utama */
 .admin-main { width: min(100% - 32px, 1180px); margin: 0 auto; padding: 86px 0 108px; }
 .admin-page-heading { margin-bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .admin-page-heading h1 { margin: 0 0 5px; font-size: clamp(24px, 4vw, 32px); line-height: 1.15; letter-spacing: -.04em; }
-.admin-page-heading p:last-child { margin: 0; color: #748197; font-size: 12px; }
-.admin-eyebrow { margin: 0 0 7px; color: #637388; font-size: 9px; font-weight: 900; letter-spacing: .13em; }
+.admin-page-heading p:last-child { margin: 0; color: #748197; font-size: 13px; }
+.admin-eyebrow { margin: 0 0 7px; color: #637388; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
 .admin-heading-badge { display: none; }
 .admin-panel[hidden] { display: none !important; }
+
+/* Kartu Statistik & Daftar */
 .admin-stats-grid { margin-bottom: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.admin-stat-card { min-height: 125px; padding: 15px; border: 1px solid #E2E8F0; border-radius: 16px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; background: #fff; box-shadow: 0 6px 20px rgba(11,36,91,.035); }
-.admin-stat-card small { color: #748197; font-size: 10px; font-weight: 700; }
-.admin-stat-card strong { font-size: 27px; line-height: 1; letter-spacing: -.04em; }
-.admin-stat-icon { position: absolute; top: 13px; right: 13px; width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: #0B245B; background: rgba(11,36,91,.1); font-size: 15px; font-weight: 800; }
-.admin-card { min-width: 0; padding: 17px; border: 1px solid #E2E8F0; border-radius: 17px; background: #fff; box-shadow: 0 6px 20px rgba(11,36,91,.035); }
+.admin-stat-card { min-height: 125px; padding: 16px; border: 1px solid #E2E8F0; border-radius: 16px; position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; background: #fff; box-shadow: 0 6px 20px rgba(11,36,91,.035); }
+.admin-stat-card small { color: #748197; font-size: 11px; font-weight: 700; }
+.admin-stat-card strong { font-size: 28px; line-height: 1; letter-spacing: -.04em; }
+.admin-stat-icon { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; color: #0B245B; background: rgba(11,36,91,.09); }
+.admin-stat-icon svg { width: 17px; height: 17px; }
+
+.admin-card { min-width: 0; padding: 18px; border: 1px solid #E2E8F0; border-radius: 18px; background: #fff; box-shadow: 0 6px 20px rgba(11,36,91,.035); }
 .admin-section-heading { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .admin-section-heading h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.025em; }
-.admin-section-heading p { margin: 0; color: #748197; font-size: 10px; line-height: 1.5; }
-.admin-link-button { min-height: 36px; padding: 0 10px; border: 0; border-radius: 9px; color: #0B245B; background: rgba(11,36,91,.1); font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-.admin-filter { display: flex; align-items: center; gap: 7px; color: #748197; font-size: 10px; font-weight: 700; white-space: nowrap; }
-.admin-filter select { max-width: 160px; min-height: 38px; padding: 0 9px; border: 1px solid #E2E8F0; border-radius: 9px; color: #0B245B; background: #fff; font: inherit; font-size: 10px; }
+.admin-section-heading p { margin: 0; color: #748197; font-size: 12px; line-height: 1.5; }
+.admin-link-button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; color: #0B245B; background: rgba(11,36,91,.1); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.admin-link-button:hover { color: #fff; background: #0B245B; }
+.admin-filter { display: flex; align-items: center; gap: 8px; color: #748197; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.admin-filter select, .admin-dialog-select { max-width: 180px; min-height: 38px; padding: 0 10px; border: 1px solid #E2E8F0; border-radius: 10px; color: #0B245B; background: #fff; font: inherit; font-size: 12px; }
+.admin-dialog-select { max-width: 100%; width: 100%; min-height: 44px; }
+
 .admin-list { display: grid; gap: 10px; }
-.admin-empty { padding: 24px 12px; border: 1px dashed #D6DFEA; border-radius: 13px; color: #748197; text-align: center; font-size: 11px; }
-.admin-list-card { min-width: 0; padding: 13px; border: 1px solid #E8EDF3; border-radius: 13px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; background: #FBFCFE; }
+.admin-empty { padding: 26px 14px; border: 1px dashed #D6DFEA; border-radius: 14px; color: #748197; text-align: center; font-size: 12px; }
+.admin-list-card { min-width: 0; padding: 14px; border: 1px solid #E8EDF3; border-radius: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; background: #FBFCFE; }
 .admin-list-main { min-width: 0; }
-.admin-list-main h3 { margin: 0 0 4px; font-size: 12px; overflow-wrap: anywhere; }
-.admin-list-main p { margin: 0; color: #748197; font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
-.admin-list-meta { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #637388; font-size: 9px; }
-.admin-status { padding: 5px 8px; border-radius: 999px; color: #8C5C20; background: #FFF1DD; font-size: 9px; font-weight: 800; white-space: nowrap; }
-.admin-status.is-approved, .admin-status.is-paid { color: #347453; background: #E5F4EB; }
+.admin-list-main h3 { margin: 0 0 4px; font-size: 14px; overflow-wrap: anywhere; }
+.admin-list-main p { margin: 0; color: #748197; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.admin-list-meta { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: #637388; font-size: 11px; }
+.admin-status { padding: 4px 9px; border-radius: 999px; color: #8C5C20; background: #FFF1DD; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.admin-status.is-approved, .admin-status.is-paid { color: #166534; background: #DCFCE7; }
 .admin-status.is-pending { color: #8C5C20; background: #FFF1DD; }
-.admin-status.is-muted { color: #637388; background: #E9EEF4; }
+.admin-status.is-muted { color: #0B245B; background: rgba(11,36,91,.09); }
 .admin-card-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.admin-button { min-height: 35px; padding: 0 10px; border: 0; border-radius: 9px; color: #fff; background: #0B245B; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
+.admin-button { min-height: 36px; padding: 0 13px; border: 0; border-radius: 10px; color: #fff; background: #0B245B; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .admin-button:hover { background: #637388; }
 .admin-button-secondary { border: 1px solid #E2E8F0; color: #0B245B; background: #fff; }
 .admin-button-secondary:hover { color: #fff; background: #637388; }
 .admin-button:disabled { opacity: .48; cursor: not-allowed; }
+
+/* Fitur Chat Admin */
+.admin-chat-header-actions { display: flex; align-items: center; gap: 10px; }
+.admin-chat-count { color: #0B245B; font-size: 12px; font-weight: 700; }
+.admin-chat-shell { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.admin-chat-list { display: flex; flex-direction: column; gap: 8px; }
+.admin-chat-item { width: 100%; padding: 12px; border: 1px solid #E2E8F0; border-radius: 14px; display: flex; align-items: center; gap: 11px; background: #fff; text-align: left; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.admin-chat-item:hover { border-color: #637388; background: #F8FAFC; }
+.admin-chat-item.is-active { border-color: #0B245B; background: rgba(11,36,91,.04); }
+.admin-chat-avatar { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; border-radius: 50%; color: #0B245B; background: rgba(11,36,91,.1); font-size: 13px; font-weight: 800; }
+.admin-chat-item-body { min-width: 0; flex: 1; }
+.admin-chat-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+.admin-chat-item-top strong { font-size: 13px; color: #0B245B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-chat-item-preview { margin: 0; color: #748197; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-chat-unread-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #0B245B; }
+
+.admin-chat-main { min-width: 0; border: 1px solid #E2E8F0; border-radius: 16px; background: #F8FAFC; min-height: 390px; display: flex; flex-direction: column; overflow: hidden; }
+.admin-chat-placeholder { flex: 1; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.admin-chat-placeholder[hidden], .admin-chat-room[hidden] { display: none !important; }
+.admin-chat-placeholder-icon { width: 48px; height: 48px; margin-bottom: 12px; border-radius: 14px; display: grid; place-items: center; color: #0B245B; background: rgba(11,36,91,.09); }
+.admin-chat-placeholder-icon svg { width: 22px; height: 22px; }
+.admin-chat-placeholder h3 { margin: 0 0 6px; font-size: 15px; }
+.admin-chat-placeholder p { margin: 0; max-width: 300px; color: #748197; font-size: 12px; line-height: 1.55; }
+
+.admin-chat-room { flex: 1; display: flex; flex-direction: column; min-height: 390px; }
+.admin-chat-room-head { padding: 12px 14px; border-bottom: 1px solid #E2E8F0; background: #fff; display: flex; align-items: center; gap: 10px; }
+.admin-chat-back { width: 32px; height: 32px; border: 1px solid #E2E8F0; border-radius: 9px; color: #0B245B; background: #fff; font-weight: 800; cursor: pointer; }
+.admin-chat-peer { min-width: 0; display: flex; flex-direction: column; }
+.admin-chat-peer strong { font-size: 13px; color: #0B245B; }
+.admin-chat-peer span { font-size: 11px; color: #748197; }
+
+.admin-chat-messages { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 320px; }
+.admin-bubble { max-width: 80%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.admin-bubble.is-user { align-self: flex-start; color: #0B245B; background: #fff; border: 1px solid #E2E8F0; border-bottom-left-radius: 4px; }
+.admin-bubble.is-admin { align-self: flex-end; color: #fff; background: #0B245B; border-bottom-right-radius: 4px; }
+.admin-bubble time { display: block; margin-top: 4px; font-size: 10px; opacity: .72; text-align: right; }
+
+.admin-chat-quick { padding: 8px 14px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-chat-quick button { padding: 6px 10px; border: 0; border-radius: 999px; color: #0B245B; background: rgba(11,36,91,.09); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.admin-chat-quick button:hover { color: #fff; background: #0B245B; }
+
+.admin-chat-form { padding: 12px 14px; display: flex; gap: 8px; background: #F8FAFC; }
+.admin-chat-form input { flex: 1; min-width: 0; min-height: 40px; padding: 0 13px; border: 1px solid #DCE5F2; border-radius: 12px; color: #0B245B; background: #fff; font: inherit; font-size: 13px; }
+.admin-chat-form input:focus { outline: none; border-color: #0B245B; }
+
+/* Akun & Toast */
 .admin-account-card { margin-bottom: 14px; display: flex; align-items: center; gap: 15px; }
-.admin-profile-avatar { width: 56px; height: 56px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #0B245B; font-size: 20px; font-weight: 900; }
+.admin-profile-avatar { width: 56px; height: 56px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #0B245B; font-size: 20px; font-weight: 800; }
 .admin-profile-copy h2 { margin: 0 0 4px; font-size: 17px; }
-.admin-profile-copy > p:not(.admin-eyebrow) { margin: 0 0 8px; color: #748197; font-size: 11px; overflow-wrap: anywhere; }
-.admin-role-pill { padding: 4px 8px; border-radius: 999px; color: #637388; background: #E9EEF4; font-size: 9px; font-weight: 800; }
+.admin-profile-copy > p:not(.admin-eyebrow) { margin: 0 0 8px; color: #748197; font-size: 12px; overflow-wrap: anywhere; }
+.admin-role-pill { padding: 4px 10px; border-radius: 999px; color: #0B245B; background: rgba(11,36,91,.09); font-size: 11px; font-weight: 700; }
 .admin-button-logout { min-height: 43px; padding: 0 16px; border: 1px solid #E7CFCD; color: #9C4B43; background: #FFF8F7; }
 .admin-button-logout:hover { color: #fff; background: #9C4B43; }
-.admin-toast { position: fixed; z-index: 60; right: 16px; bottom: 94px; max-width: min(420px, calc(100% - 32px)); padding: 12px 15px; border-radius: 12px; color: #fff; background: #0B245B; box-shadow: 0 12px 32px rgba(11,36,91,.16); font-size: 11px; font-weight: 700; }
+.admin-toast { position: fixed; z-index: 60; right: 16px; bottom: 94px; max-width: min(420px, calc(100% - 32px)); padding: 12px 15px; border-radius: 12px; color: #fff; background: #0B245B; box-shadow: 0 12px 32px rgba(11,36,91,.16); font-size: 12px; font-weight: 700; }
 .admin-toast[hidden] { display: none !important; }
-.admin-body .bottom-nav-btn { color: #748197; }
-.admin-body .bottom-nav-btn > span:first-child { font-size: 17px; line-height: 1; }
+
+/* Floating Bottom Navbar HP */
+.admin-body .bottom-nav { padding: 6px; gap: 2px; }
+.admin-body .bottom-nav-btn { min-width: 0; flex: 1; padding: 7px 2px; color: #748197; font-size: 9.5px; }
+.admin-body .bottom-nav-btn svg { width: 17px; height: 17px; }
 .admin-body .bottom-nav-btn.is-active { color: #0B245B; background: rgba(11,36,91,.1); }
+
+@media (max-width: 1023px) {
+  .admin-chat-shell:not(.is-chat-open) .admin-chat-main { display: none; }
+  .admin-chat-shell.is-chat-open .admin-chat-list { display: none; }
+}
 
 @media (min-width: 640px) {
   .admin-main { width: min(100% - 48px, 1180px); padding-top: 92px; }
@@ -65,11 +143,24 @@
 }
 
 @media (min-width: 1024px) {
-  .admin-mobile-header, .admin-bottom-nav { display: none; }
+  .admin-mobile-header, .admin-bottom-nav, .admin-chat-back { display: none; }
   .admin-heading-badge { display: inline-flex; }
   .admin-main { width: auto; max-width: 1180px; margin: 0 0 0 248px; padding: 34px 32px 60px; transition: margin-left .22s ease; }
-  .sidebar-collapsed .admin-main { margin-left: 76px; }
-  .sidebar-collapsed .admin-sidebar-name { display: none; }
+  .admin-chat-shell { grid-template-columns: 310px minmax(0, 1fr); align-items: stretch; }
+
+  /* Tampilan Collapsed Sidebar (Sejajar Rapi Seperti Dashboard Pencari Kos) */
+  body.admin-body.sidebar-collapsed .dash-sidebar { width: 76px; padding: 18px 12px; align-items: center; }
+  body.admin-body.sidebar-collapsed .sidebar-top { width: 100%; justify-content: center; }
+  body.admin-body.sidebar-collapsed .sidebar-logo-full,
+  body.admin-body.sidebar-collapsed .sidebar-toggle-btn,
+  body.admin-body.sidebar-collapsed .sidebar-label,
+  body.admin-body.sidebar-collapsed .sidebar-badge,
+  body.admin-body.sidebar-collapsed .admin-sidebar-name { display: none; }
+  body.admin-body.sidebar-collapsed .sidebar-logo-icon { display: block; margin: 0 auto; }
+  body.admin-body.sidebar-collapsed .sidebar-nav { width: 100%; align-items: center; }
+  body.admin-body.sidebar-collapsed .sidebar-link { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 13px; }
+  body.admin-body.sidebar-collapsed .sidebar-footer { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 13px; }
+  body.admin-body.sidebar-collapsed .admin-main { margin-left: 76px; }
   .admin-toast { bottom: 24px; }
 }
 
