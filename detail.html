@@ -86,12 +86,14 @@
         <article class="detail-hero-card">
           <div class="detail-photo-wrap">
             <img id="detail-image" src="assets/room-sora.jpg" alt="Foto kamar kos">
+            <video id="detail-main-video" controls playsinline hidden aria-label="Video kamar kos"></video>
             <span class="photo-tag" id="detail-type-badge">Campur</span>
             <button class="detail-fav-btn" type="button" id="detail-fav-btn" aria-pressed="false">
               <span id="detail-fav-icon" aria-hidden="true">♡</span>
               <span id="detail-fav-label">Simpan Kos</span>
             </button>
           </div>
+          <div class="detail-media-gallery" id="detail-media-gallery" aria-label="Galeri foto dan video kos" hidden></div>
 
           <div class="detail-header-body">
             <div class="detail-title-row">
@@ -99,6 +101,7 @@
                 <p class="eyebrow" id="detail-rooms-badge">Sisa 2 kamar tersedia</p>
                 <h1 class="detail-title" id="detail-name">Kost Sora</h1>
                 <p class="detail-location" id="detail-location">Kemang, Jakarta Selatan</p>
+                <a class="detail-map-link" id="detail-map-link" target="_blank" rel="noopener noreferrer" hidden>Lihat lokasi di peta ↗</a>
               </div>
               <div class="detail-rating-pill">
                 <span aria-hidden="true">★</span>

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B245B">
+  <meta name="description" content="Tambahkan informasi kos baru di PintuKos.">
+  <title>Tambah Kos Baru — PintuKos</title>
+  <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
+  <link rel="stylesheet" href="tambah-kos.css">
+  <script src="tambah-kos.js" defer></script>
+</head>
+<body class="add-kos-body">
+  <header class="add-kos-header">
+    <a class="add-kos-brand" href="owner.html?tab=kos" aria-label="PintuKos, kembali ke Kos Saya">
+      <img src="assets/Logo PintuKos.png" alt="PintuKos" width="150" height="46">
+    </a>
+  </header>
+
+  <main class="add-kos-main">
+    <nav class="add-kos-breadcrumb" aria-label="Breadcrumb">
+      <a href="owner.html?tab=kos">Kos Saya</a>
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span aria-current="page">Tambah Kos Baru</span>
+    </nav>
+
+    <div class="add-kos-heading">
+      <div>
+        <p class="add-kos-eyebrow">RUANG KERJA PEMILIK</p>
+        <h1>Tambah Kos Baru</h1>
+        <p>Lengkapi detail kos agar calon penghuni mendapat gambaran yang jelas.</p>
+      </div>
+    </div>
+
+    <form id="add-kos-form" novalidate>
+      <div class="add-kos-layout">
+        <section class="add-kos-card add-kos-form-card" aria-labelledby="form-card-title">
+          <div class="add-kos-card-heading">
+            <div>
+              <p class="add-kos-eyebrow">DETAIL PROPERTI</p>
+              <h2 id="form-card-title">Informasi yang Dibutuhkan</h2>
+              <p>Isi informasi utama kos. Kolom bertanda <span class="add-kos-required">*</span> wajib diisi.</p>
+            </div>
+          </div>
+
+          <div class="add-kos-section add-kos-media-section">
+            <div class="add-kos-section-heading">
+              <span class="add-kos-step">01</span>
+              <div>
+                <h3>Foto & Video Kos</h3>
+                <p>Foto pertama akan menjadi sampul kartu kos.</p>
+              </div>
+            </div>
+            <div class="add-kos-dropzone" id="media-dropzone">
+              <input id="kos-media-input" name="mediaFiles" type="file" accept="image/*,video/*" multiple hidden>
+              <span class="add-kos-media-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/>
+                  <circle cx="8.5" cy="9" r="1.5" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="m4 17 5-5 3.5 3.5 2.5-2.5 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 2v5m-2.5-2.5L12 2l2.5 2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <strong>Tambahkan foto atau video kos</strong>
+              <p>Rekomendasi foto JPG, PNG, atau WEBP. Maksimal 10 foto/video; video MP4/WebM maksimal 3 MB.</p>
+              <button class="add-kos-button add-kos-button-secondary" id="pick-media-button" type="button">Upload Gambar & Video</button>
+              <span class="add-kos-drop-hint">atau tarik dan lepas file di sini</span>
+            </div>
+            <div class="add-kos-media-preview" id="media-preview" aria-live="polite"></div>
+            <p class="add-kos-inline-feedback" id="media-feedback" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="add-kos-section">
+            <div class="add-kos-section-heading">
+              <span class="add-kos-step">02</span>
+              <div>
+                <h3>Informasi Kos</h3>
+                <p>Nama yang jelas memudahkan kos ditemukan.</p>
+              </div>
+            </div>
+            <label class="add-kos-field">
+              <span>Nama Kos <span class="add-kos-required">*</span></span>
+              <input id="kos-name" name="name" type="text" placeholder="Masukkan nama kos, contoh: Kos Melati Putra" maxlength="80" required>
+            </label>
+            <div class="add-kos-field">
+              <span class="add-kos-label">Tipe Kos <span class="add-kos-required">*</span></span>
+              <div class="add-kos-type-options" role="radiogroup" aria-label="Tipe kos">
+                <label><input type="radio" name="type" value="Putra" checked><span>Putra</span></label>
+                <label><input type="radio" name="type" value="Putri"><span>Putri</span></label>
+                <label><input type="radio" name="type" value="Campur"><span>Campur</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="add-kos-section">
+            <div class="add-kos-section-heading">
+              <span class="add-kos-step">03</span>
+              <div>
+                <h3>Lokasi Kos</h3>
+                <p>Ambil titik GPS terlebih dahulu, lalu sesuaikan teks alamat jika perlu.</p>
+              </div>
+            </div>
+
+            <div class="add-kos-gps-box">
+              <div class="add-kos-gps-copy">
+                <strong>Titik Lokasi Kos (GPS) <span class="add-kos-required">*</span></strong>
+                <p>Klik tombol di samping untuk mendeteksi titik lokasi kos. Setelah titik didapat, alamat lengkap akan muncul dan bisa diedit.</p>
+              </div>
+              <button class="add-kos-location-button" id="track-location" type="button">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                <span>Ambil Titik GPS</span>
+              </button>
+            </div>
+
+            <p class="add-kos-inline-feedback" id="location-feedback" role="status" aria-live="polite"></p>
+
+            <div class="add-kos-manual-fallback" id="manual-fallback-row">
+              <button type="button" class="add-kos-link-button" id="manual-address-toggle">GPS tidak aktif? Ketik alamat secara manual</button>
+            </div>
+
+            <div class="add-kos-address-editor" id="address-editor-wrap" hidden>
+              <div class="add-kos-coord-bar" id="gps-coord-badge" hidden>
+                <span id="gps-coord-text">Titik GPS terkunci</span>
+                <a id="gps-maps-link" href="#" target="_blank" rel="noopener noreferrer">Lihat di Maps ↗</a>
+              </div>
+              <label class="add-kos-field">
+                <span>Alamat Lengkap (Dapat Diedit) <span class="add-kos-required">*</span></span>
+                <textarea id="kos-address" name="address" rows="3" placeholder="Alamat hasil titik GPS akan muncul di sini dan dapat Anda ubah..." maxlength="220" required></textarea>
+              </label>
+            </div>
+
+            <label class="add-kos-field add-kos-landmark-field">
+              <span>Patokan Lokasi</span>
+              <input id="kos-landmark" name="landmark" type="text" placeholder="Contoh: 200 m dari gerbang kampus" maxlength="120">
+            </label>
+          </div>
+
+          <div class="add-kos-section">
+            <div class="add-kos-section-heading">
+              <span class="add-kos-step">04</span>
+              <div>
+                <h3>Harga & Ketersediaan</h3>
+                <p>Atur harga sewa bulanan dan jumlah kamar kos.</p>
+              </div>
+            </div>
+            <div class="add-kos-fields-grid">
+              <div class="add-kos-field">
+                <label for="kos-price">Harga Sewa per Bulan <span class="add-kos-required">*</span></label>
+                <div class="add-kos-price-input">
+                  <span class="add-kos-price-prefix">Rp</span>
+                  <input id="kos-price" name="price" type="text" inputmode="numeric" placeholder="1.500.000" required>
+                </div>
+              </div>
+              <label class="add-kos-field">
+                <span>Jumlah Kamar <span class="add-kos-required">*</span></span>
+                <input id="kos-rooms" name="rooms" type="number" min="1" max="500" step="1" placeholder="10" required>
+              </label>
+            </div>
+          </div>
+
+          <div class="add-kos-section">
+            <div class="add-kos-section-heading">
+              <span class="add-kos-step">05</span>
+              <div>
+                <h3>Fasilitas Kos & Kamar</h3>
+                <p>Pilih fasilitas yang tersedia atau tambahkan sendiri.</p>
+              </div>
+            </div>
+            <div class="add-kos-amenities" id="amenity-options">
+              <button type="button" class="add-kos-chip" data-amenity="Wi-Fi">Wi-Fi <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="AC">AC <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="Kamar mandi dalam">Kamar mandi dalam <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="Kasur">Kasur <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="Lemari">Lemari <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="Meja belajar">Meja belajar <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="Parkir motor">Parkir motor <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="Dapur bersama">Dapur bersama <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="Listrik termasuk">Listrik termasuk <span>+</span></button>
+              <button type="button" class="add-kos-chip" data-amenity="CCTV">CCTV <span>+</span></button>
+            </div>
+            <div class="add-kos-custom-amenities" id="custom-amenities" aria-live="polite"></div>
+            <div class="add-kos-custom-entry">
+              <input id="custom-amenity-input" type="text" placeholder="Tambah fasilitas kustom..." maxlength="50">
+              <button class="add-kos-button add-kos-button-secondary" id="add-amenity-button" type="button">＋ Tambah</button>
+            </div>
+          </div>
+
+          <div class="add-kos-section add-kos-section-last">
+            <div class="add-kos-section-heading">
+              <span class="add-kos-step">06</span>
+              <div>
+                <h3>Deskripsi & Peraturan Kos</h3>
+                <p>Tambahkan informasi penting untuk calon penghuni.</p>
+              </div>
+            </div>
+            <label class="add-kos-field">
+              <span>Deskripsi Tambahan</span>
+              <textarea id="kos-description" name="description" rows="4" placeholder="Ceritakan suasana kos, akses, dan informasi kamar..." maxlength="1000"></textarea>
+            </label>
+            <label class="add-kos-field">
+              <span>Peraturan Kos</span>
+              <textarea id="kos-rules" name="rules" rows="4" placeholder="Tulis setiap peraturan di baris baru, contoh:
+Tidak boleh merokok di dalam kamar
+Jam malam pukul 22.00" maxlength="1000"></textarea>
+            </label>
+          </div>
+          <p class="add-kos-form-feedback" id="form-feedback" role="alert" aria-live="assertive" hidden></p>
+        </section>
+
+        <aside class="add-kos-preview-card" aria-labelledby="preview-title">
+          <div class="add-kos-preview-header">
+            <span class="add-kos-preview-header-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M3.5 16.5 9 11l4 4 2.5-2.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <div>
+              <p>LIVE PREVIEW</p>
+              <h2 id="preview-title">Contoh: Kartu Kos</h2>
+            </div>
+          </div>
+          <div class="add-kos-preview-content">
+            <article class="add-kos-property-preview">
+              <div class="add-kos-preview-image-wrap">
+                <img id="preview-image" src="assets/PintuuKos_2.png" alt="Sampul kos">
+                <span class="add-kos-preview-type" id="preview-type">Putra</span>
+                <span class="add-kos-preview-image-label" id="preview-image-label">Sampul kos</span>
+              </div>
+              <div class="add-kos-preview-details">
+                <p class="add-kos-preview-location" id="preview-location">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                  </svg>
+                  <span>Lokasi kos akan tampil di sini</span>
+                </p>
+                <h3 id="preview-name">Nama kos Anda</h3>
+                <div class="add-kos-preview-amenities" id="preview-amenities">
+                  <span>Fasilitas utama tampil di sini</span>
+                </div>
+                <div class="add-kos-preview-price">
+                  <span>Mulai dari</span>
+                  <strong id="preview-price">Rp0<span> / bulan</span></strong>
+                </div>
+              </div>
+            </article>
+            <p class="add-kos-preview-note">Tampilan ini akan diperbarui otomatis saat informasi kos diisi.</p>
+          </div>
+        </aside>
+      </div>
+    </form>
+  </main>
+
+  <div class="add-kos-actionbar">
+    <a class="add-kos-button add-kos-button-cancel" href="owner.html?tab=kos">Batal</a>
+    <button class="add-kos-button add-kos-button-primary" id="publish-kos-button" type="submit" form="add-kos-form">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Simpan & Terbitkan Kos
+    </button>
+  </div>
+  <div class="add-kos-toast" id="add-kos-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

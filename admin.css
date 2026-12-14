@@ -16,7 +16,7 @@
 .admin-body .sidebar-link { width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 14px; display: flex; align-items: center; gap: 12px; color: #fff; background: transparent; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; transition: background .18s ease, color .18s ease; }
 .admin-body .sidebar-link:hover { background: rgba(255,255,255,.1); }
 .admin-body .sidebar-link.is-active { color: #fff; background: #0B245B; box-shadow: 0 8px 20px rgba(11,36,91,.22); }
-.admin-body .sidebar-link svg { width: 19px; height: 19px; flex: 0 0 19px; }
+.admin-body .sidebar-link svg { width: 22px; height: 22px; flex: 0 0 22px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .admin-body .sidebar-badge { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center; color: #fff; background: rgba(255,255,255,.18); font-size: 11px; font-weight: 700; }
 
 .admin-body .sidebar-footer { margin-top: auto; padding: 10px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 14px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.12); }

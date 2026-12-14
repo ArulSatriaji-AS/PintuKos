@@ -9,6 +9,7 @@
   const CHATS_KEY = 'pintukos_chats';
   const CHATS_USER_KEY = 'pintukos_chats_user';
   const SIDEBAR_COLLAPSED_KEY = 'pintukos_sidebar_collapsed';
+  const KOS_KEY = 'pintukos_kos_list';
 
   function saveUserAndAccount(user) {
     const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
@@ -178,6 +179,39 @@
     }
   ];
 
+  function mergeLocalProperties(properties) {
+    let localProperties = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(KOS_KEY) || '[]');
+      if (Array.isArray(saved)) localProperties = saved.filter((property) => property && property.id);
+    } catch (error) {
+      console.warn('Daftar kos lokal tidak dapat dibaca.', error);
+    }
+    const merged = new Map((properties || []).map((property) => [property.id, property]));
+    localProperties.forEach((property) => {
+      const media = Array.isArray(property.media)
+        ? property.media.filter((item) => item && ['image', 'video'].includes(item.type) && typeof item.src === 'string')
+        : [];
+      merged.set(property.id, {
+        ...property,
+        location: property.location || property.address || '',
+        city: property.city || property.location || property.address || '',
+        type: property.type || 'Campur',
+        price: Number(property.price) || 0,
+        roomsLeft: Number(property.roomsLeft) || 0,
+        image: property.image || media.find((item) => item.type === 'image')?.src || 'assets/PintuuKos_2.png',
+        media,
+        room: property.room || 'Informasi kamar belum ditambahkan.',
+        specs: Array.isArray(property.specs) ? property.specs : [],
+        amenities: Array.isArray(property.amenities) ? property.amenities : [],
+        rules: Array.isArray(property.rules) ? property.rules : [],
+        rating: property.rating || '-',
+        owner: property.owner || 'Pemilik Kos'
+      });
+    });
+    return [...merged.values()];
+  }
+
   let favorites = new Set();
   let currentUser = null;
   let bookings = [];
@@ -247,7 +281,7 @@
       if (!data.ok) return;
 
       if (Array.isArray(data.kosList) && data.kosList.length > 0) {
-        KOS_DATA = data.kosList;
+        KOS_DATA = mergeLocalProperties(data.kosList);
         activeKos = KOS_DATA.find((k) => k.id === requestedKosId) || KOS_DATA[0];
         renderKosPage();
       }
@@ -277,6 +311,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const requestedKosId = params.get('kos');
+  KOS_DATA = mergeLocalProperties(KOS_DATA);
   let activeKos = KOS_DATA.find((k) => k.id === requestedKosId) || KOS_DATA[0];
 
   const sidebarToggleBtn = document.querySelector('#sidebar-toggle-btn');
@@ -319,17 +354,42 @@
 
   function renderKosPage() {
     document.title = `${activeKos.name} — PintuKos`;
-    document.querySelector('#detail-image').src = activeKos.image;
-    document.querySelector('#detail-image').alt = `Foto kamar ${activeKos.name}`;
+    const mainImage = document.querySelector('#detail-image');
+    const mainVideo = document.querySelector('#detail-main-video');
+    mainImage.src = activeKos.image || 'assets/PintuuKos_2.png';
+    mainImage.alt = `Foto kamar ${activeKos.name}`;
+    mainImage.hidden = false;
+    mainVideo.pause();
+    mainVideo.removeAttribute('src');
+    mainVideo.hidden = true;
+    renderMediaGallery();
     document.querySelector('#detail-type-badge').textContent = activeKos.type;
     document.querySelector('#detail-rooms-badge').textContent = `Kos ${activeKos.type} • Sisa ${activeKos.roomsLeft} kamar`;
     document.querySelector('#detail-name').textContent = activeKos.name;
     document.querySelector('#detail-location').textContent = activeKos.location;
+    const mapLink = document.querySelector('#detail-map-link');
+    let mapsUrl = '';
+    if (Number.isFinite(activeKos.lat) && Number.isFinite(activeKos.lng)) {
+      mapsUrl = `https://www.google.com/maps?q=${activeKos.lat},${activeKos.lng}`;
+    } else if (activeKos.mapsUrl) {
+      mapsUrl = activeKos.mapsUrl;
+    }
+    try {
+      const parsedMapUrl = new URL(mapsUrl);
+      if (parsedMapUrl.protocol === 'https:' && parsedMapUrl.hostname === 'www.google.com') {
+        mapLink.href = parsedMapUrl.href;
+        mapLink.hidden = false;
+      } else {
+        mapLink.hidden = true;
+      }
+    } catch (_) {
+      mapLink.hidden = true;
+    }
     document.querySelector('#detail-rating').textContent = activeKos.rating;
     document.querySelector('#detail-description').textContent = activeKos.room;
 
     const specsGrid = document.querySelector('#detail-specs-grid');
-    specsGrid.replaceChildren(...activeKos.specs.map((spec) => {
+    specsGrid.replaceChildren(...(Array.isArray(activeKos.specs) ? activeKos.specs : []).map((spec) => {
       const div = document.createElement('div');
       div.className = 'spec-item';
       div.innerHTML = `<span>${spec.label}</span><strong>${spec.value}</strong>`;
@@ -337,14 +397,14 @@
     }));
 
     const amenitiesList = document.querySelector('#detail-amenities');
-    amenitiesList.replaceChildren(...activeKos.amenities.map((item) => {
+    amenitiesList.replaceChildren(...(Array.isArray(activeKos.amenities) ? activeKos.amenities : []).map((item) => {
       const li = document.createElement('li');
       li.textContent = item;
       return li;
     }));
 
     const rulesList = document.querySelector('#detail-rules');
-    rulesList.replaceChildren(...activeKos.rules.map((rule) => {
+    rulesList.replaceChildren(...(Array.isArray(activeKos.rules) ? activeKos.rules : []).map((rule) => {
       const li = document.createElement('li');
       li.textContent = rule;
       return li;
@@ -355,6 +415,82 @@
 
     updateWishlistButton();
     updateCostSummary();
+  }
+
+  function renderMediaGallery() {
+    const gallery = document.querySelector('#detail-media-gallery');
+    const media = Array.isArray(activeKos.media) && activeKos.media.length
+      ? activeKos.media.filter((item) => item && ['image', 'video'].includes(item.type) && typeof item.src === 'string')
+      : (activeKos.image ? [{ type: 'image', src: activeKos.image }] : []);
+    const hasVideo = media.some((item) => item.type === 'video');
+    if (media.length <= 1 && !hasVideo) {
+      gallery.replaceChildren();
+      gallery.hidden = true;
+      return;
+    }
+    const matchingCoverIndex = media.findIndex((item) => item.type === 'image' && item.src === activeKos.image);
+    const initialIndex = matchingCoverIndex >= 0 ? matchingCoverIndex : 0;
+    gallery.hidden = false;
+    gallery.replaceChildren(...media.map((item, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'detail-media-thumb';
+      button.setAttribute('aria-label', item.type === 'video' ? `Putar video ${index + 1}` : `Tampilkan foto ${index + 1}`);
+      if (index === initialIndex) {
+        button.classList.add('is-active');
+        button.setAttribute('aria-pressed', 'true');
+      } else {
+        button.setAttribute('aria-pressed', 'false');
+      }
+      if (item.type === 'video') {
+        const video = document.createElement('video');
+        video.src = item.src;
+        video.muted = true;
+        video.preload = 'metadata';
+        video.playsInline = true;
+        button.append(video);
+        const playIcon = document.createElement('span');
+        playIcon.setAttribute('aria-hidden', 'true');
+        playIcon.textContent = '▶';
+        button.append(playIcon);
+      } else {
+        const image = document.createElement('img');
+        image.src = item.src;
+        image.alt = `Foto kos ${index + 1}`;
+        image.loading = 'lazy';
+        button.append(image);
+      }
+      button.addEventListener('click', () => {
+        const mainImage = document.querySelector('#detail-image');
+        const mainVideo = document.querySelector('#detail-main-video');
+        if (item.type === 'video') {
+          mainImage.hidden = true;
+          mainVideo.src = item.src;
+          mainVideo.hidden = false;
+          mainVideo.load();
+        } else {
+          mainVideo.pause();
+          mainVideo.removeAttribute('src');
+          mainVideo.hidden = true;
+          mainImage.src = item.src;
+          mainImage.hidden = false;
+        }
+        gallery.querySelectorAll('.detail-media-thumb').forEach((thumb) => {
+          const selected = thumb === button;
+          thumb.classList.toggle('is-active', selected);
+          thumb.setAttribute('aria-pressed', String(selected));
+        });
+      });
+      return button;
+    }));
+    if (media[initialIndex]?.type === 'video') {
+      const mainImage = document.querySelector('#detail-image');
+      const mainVideo = document.querySelector('#detail-main-video');
+      mainImage.hidden = true;
+      mainVideo.src = media[initialIndex].src;
+      mainVideo.hidden = false;
+      mainVideo.load();
+    }
   }
 
   const favBtn = document.querySelector('#detail-fav-btn');

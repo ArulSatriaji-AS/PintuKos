@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  const ADMIN_CONFIG = { email: 'admin@pintukos.id', password: 'Admin123!', name: 'Admin PintuKos' };
   const USER_KEY = 'pintukos_user';
   const USERS_KEY = 'pintukos_users';
   const KOS_KEY = 'pintukos_kos_list';
@@ -17,19 +16,7 @@
     return;
   }
 
-  try {
-    const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
-    const normalizedEmail = String(user.email || '').trim().toLowerCase();
-    const account = { name: user.name, email: normalizedEmail, role: user.role, provider: user.provider || 'local' };
-    const index = accounts.findIndex((item) => String(item.email || '').toLowerCase() === normalizedEmail);
-    if (index >= 0) accounts[index] = { ...accounts[index], ...account };
-    else accounts.push(account);
-    localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
-  } catch (_) {}
-
   const toast = document.querySelector('#owner-toast');
-  const kosDialog = document.querySelector('#owner-kos-dialog');
-  const kosForm = document.querySelector('#owner-kos-form');
   let properties = readArray(KOS_KEY);
   let bookings = readArray(BOOKINGS_KEY);
   let chats = readObject(CHATS_KEY);
@@ -37,6 +24,83 @@
   let bookingFilter = 'baru';
   let activeChatKosId = '';
   let toastTimer;
+
+  // Event delegation dipasang paling awal agar semua tombol navigasi selalu merespons klik
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const tabButton = target.closest('[data-owner-tab]');
+    if (tabButton) {
+      event.preventDefault();
+      showPanel(tabButton.dataset.ownerTab);
+      return;
+    }
+
+    const filterButton = target.closest('[data-booking-filter]');
+    if (filterButton) {
+      event.preventDefault();
+      bookingFilter = filterButton.dataset.bookingFilter || 'baru';
+      document.querySelectorAll('[data-booking-filter]').forEach((tab) => {
+        const selected = tab === filterButton;
+        tab.classList.toggle('is-active', selected);
+        tab.setAttribute('aria-selected', String(selected));
+      });
+      renderBookings();
+      return;
+    }
+
+    const logoutButton = target.closest('[data-owner-logout]');
+    if (logoutButton) {
+      event.preventDefault();
+      try {
+        localStorage.removeItem(USER_KEY);
+        window.location.href = 'index.html';
+      } catch (_) {
+        showToast('Tidak bisa keluar. Coba muat ulang halaman.');
+      }
+      return;
+    }
+
+    const toggleButton = target.closest('#owner-sidebar-toggle');
+    if (toggleButton) {
+      event.preventDefault();
+      const collapsed = document.body.classList.toggle('owner-sidebar-collapsed');
+      toggleButton.setAttribute('aria-expanded', String(!collapsed));
+      toggleButton.setAttribute('aria-label', collapsed ? 'Buka menu' : 'Ciutkan menu');
+      try {
+        localStorage.setItem(COLLAPSED_KEY, String(collapsed));
+        localStorage.setItem(LEGACY_COLLAPSED_KEY, String(collapsed));
+      } catch (_) {}
+      return;
+    }
+
+    const logoLink = target.closest('#owner-sidebar-logo, #owner-mobile-logo');
+    if (logoLink) {
+      event.preventDefault();
+      const sidebarToggle = document.querySelector('#owner-sidebar-toggle');
+      if (window.innerWidth >= 1024 && document.body.classList.contains('owner-sidebar-collapsed')) {
+        document.body.classList.remove('owner-sidebar-collapsed');
+        sidebarToggle?.setAttribute('aria-expanded', 'true');
+        try {
+          localStorage.setItem(COLLAPSED_KEY, 'false');
+          localStorage.setItem(LEGACY_COLLAPSED_KEY, 'false');
+        } catch (_) {}
+      } else {
+        showPanel('ringkasan');
+      }
+    }
+  });
+
+  try {
+    const accounts = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    const normalizedEmail = String(user.email || '').trim().toLowerCase();
+    const account = { name: user.name, email: normalizedEmail, role: user.role, provider: user.provider || 'local' };
+    const index = accounts.findIndex((item) => String(item?.email || '').toLowerCase() === normalizedEmail);
+    if (index >= 0) accounts[index] = { ...accounts[index], ...account };
+    else accounts.push(account);
+    localStorage.setItem(USERS_KEY, JSON.stringify(accounts));
+  } catch (_) {}
 
   function readStoredUser() {
     try {
@@ -50,7 +114,7 @@
   function readArray(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || '[]');
-      if (Array.isArray(value)) return value;
+      if (Array.isArray(value)) return value.filter((item) => item && typeof item === 'object');
       showToast(`Data ${key} formatnya tidak sesuai. Periksa penyimpanan browser.`);
     } catch (_) {
       showToast(`Data ${key} tidak bisa dibaca dari penyimpanan browser.`);
@@ -74,7 +138,9 @@
       localStorage.setItem(key, JSON.stringify(value));
       return true;
     } catch (_) {
-      showToast('Data belum tersimpan. Periksa ruang penyimpanan browser lalu coba lagi.');
+      showToast(key === KOS_KEY
+        ? 'Penyimpanan browser penuh. Coba kurangi ukuran atau jumlah foto dan video, lalu simpan kembali.'
+        : 'Data belum tersimpan. Periksa ruang penyimpanan browser lalu coba lagi.');
       return false;
     }
   }
@@ -88,9 +154,14 @@
   }
 
   function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    })[char]);
+    const map = {
+      '&': '\u0026amp;',
+      '<': '\u0026lt;',
+      '>': '\u0026gt;',
+      '"': '\u0026quot;',
+      "'": '\u0026#39;'
+    };
+    return String(value ?? '').replace(/[&<>"']/g, (char) => map[char]);
   }
 
   function getInitial(name) {
@@ -117,6 +188,7 @@
   }
 
   function isActiveBooking(booking) {
+    if (!booking || typeof booking !== 'object') return false;
     return Boolean(booking.accepted || booking.paid || /aktif/i.test(booking.status || ''));
   }
 
@@ -127,42 +199,59 @@
   function showPanel(tab) {
     const validTabs = ['ringkasan', 'kos', 'penghuni', 'chat', 'akun'];
     activeTab = validTabs.includes(tab) ? tab : 'ringkasan';
+    document.body.dataset.activeTab = activeTab;
+
     if (activeTab === 'chat') {
       activeChatKosId = '';
-      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
+      document.querySelector('.owner-chat-layout')?.classList.remove('is-room-open');
     }
+
     document.querySelectorAll('[data-owner-panel]').forEach((panel) => {
       panel.hidden = panel.dataset.ownerPanel !== activeTab;
     });
+
     document.querySelectorAll('[data-owner-tab]').forEach((button) => {
       button.classList.toggle('is-active', button.dataset.ownerTab === activeTab);
     });
+
     const copy = {
       ringkasan: ['Ringkasan', 'Semua kabar kosmu, ada di sini.'],
-      kos: ['Kos Saya', 'Atur kamar dan informasi setiap kos.'],
-      penghuni: ['Penghuni', 'Cek pengajuan dan penghuni kosmu.'],
-      chat: ['Chat', 'Balas pesan calon penghuni.'],
-      akun: ['Akun Saya', 'Atur profil dan rekening penerima sewa.']
+      kos: ['Kos Saya', 'Atur kamar yang tersedia dan informasi setiap kosmu.'],
+      penghuni: ['Penghuni & Pengajuan', 'Lihat pengajuan baru dan sewa yang sedang berjalan.'],
+      chat: ['Pesan', 'Balas pertanyaan calon penghuni dengan cepat.'],
+      akun: ['Akun Saya', 'Periksa profil dan atur rekening penerima sewa.']
     };
-    document.querySelector('#owner-page-title').textContent = copy[activeTab][0];
-    document.querySelector('#owner-page-subtitle').textContent = copy[activeTab][1];
+
+    const pageTitle = document.querySelector('#owner-page-title');
+    const pageSubtitle = document.querySelector('#owner-page-subtitle');
+    if (pageTitle) pageTitle.textContent = copy[activeTab][0];
+    if (pageSubtitle) pageSubtitle.textContent = copy[activeTab][1];
+
     if (activeTab === 'chat') renderChat();
     if (activeTab === 'penghuni') renderBookings();
+    if (activeTab === 'kos') renderProperties();
   }
 
   function renderIdentity() {
     const name = user.name || 'Pemilik Kos';
     const initial = getInitial(name);
-    document.querySelector('#owner-greeting-name').textContent = name;
-    document.querySelector('#owner-sidebar-name').textContent = name;
-    document.querySelector('#owner-sidebar-initial').textContent = initial;
-    document.querySelector('#owner-mobile-initial').textContent = initial;
-    document.querySelector('#owner-profile-initial').textContent = initial;
-    document.querySelector('#owner-profile-name').textContent = name;
-    document.querySelector('#owner-profile-email').textContent = user.email || 'Email belum tersedia';
+    const setText = (selector, text) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    };
+
+    setText('#owner-greeting-name', name);
+    setText('#owner-sidebar-name', name);
+    setText('#owner-sidebar-initial', initial);
+    setText('#owner-mobile-initial', initial);
+    setText('#owner-profile-initial', initial);
+    setText('#owner-profile-name', name);
+    setText('#owner-profile-email', user.email || 'Email belum tersedia');
+
     try {
       const profile = JSON.parse(localStorage.getItem(`${PROFILE_KEY}${user.email || 'default'}`) || '{}');
-      document.querySelector('#owner-payment-details').value = profile.paymentDetails || '';
+      const input = document.querySelector('#owner-payment-details');
+      if (input) input.value = profile.paymentDetails || '';
     } catch (_) {
       showToast('Data rekening tidak bisa dibaca. Isi ulang lalu simpan kembali.');
     }
@@ -177,11 +266,17 @@
       const paidMonth = String(booking.paidAt || '').slice(0, 7);
       return booking.paid && paidMonth === month ? sum + (Number(booking.paymentAmount) || Number(booking.total) || 0) : sum;
     }, 0);
-    document.querySelector('#owner-stat-empty-rooms').textContent = String(emptyRooms);
-    document.querySelector('#owner-stat-new-bookings').textContent = String(newBookings.length);
-    document.querySelector('#owner-stat-income').textContent = rupiah(income);
-    document.querySelector('#owner-booking-count').textContent = String(newBookings.length);
-    document.querySelector('#owner-filter-new-count').textContent = String(newBookings.length);
+
+    const setText = (selector, text) => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    };
+
+    setText('#owner-stat-empty-rooms', String(emptyRooms));
+    setText('#owner-stat-new-bookings', String(newBookings.length));
+    setText('#owner-stat-income', rupiah(income));
+    setText('#owner-booking-count', String(newBookings.length));
+    setText('#owner-filter-new-count', String(newBookings.length));
 
     const reminders = [];
     newBookings.slice(0, 3).forEach((booking) => {
@@ -204,7 +299,9 @@
         });
       }
     });
+
     const reminderList = document.querySelector('#owner-reminders');
+    if (!reminderList) return;
     if (reminders.length === 0) {
       reminderList.innerHTML = '<div class="owner-empty-state">Belum ada pengingat. Nanti pengajuan dan tanggal keluar penghuni akan muncul di sini.</div>';
       return;
@@ -224,6 +321,7 @@
 
   function renderProperties() {
     const list = document.querySelector('#owner-property-list');
+    if (!list) return;
     const items = ownedProperties();
     if (items.length === 0) {
       list.innerHTML = '<div class="owner-empty-state">Belum ada kos yang ditambahkan. Tekan “Tambah Kos Baru” untuk mulai mengisi daftar kosmu.</div>';
@@ -235,7 +333,11 @@
         <article class="owner-property-card" data-property-id="${escapeHtml(property.id)}">
           <div class="owner-property-main">
             <div class="owner-property-heading">
-              <span class="owner-property-icon" aria-hidden="true">⌂</span>
+              <span class="owner-property-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                </svg>
+              </span>
               <div><h3>${escapeHtml(property.name)}</h3><p>${escapeHtml(property.address || property.location || 'Alamat belum diisi')}</p></div>
             </div>
             <div class="owner-property-details">
@@ -260,7 +362,7 @@
     list.querySelectorAll('[data-room-change]').forEach((button) => {
       button.addEventListener('click', () => {
         const card = button.closest('[data-property-id]');
-        const property = properties.find((item) => item.id === card.dataset.propertyId);
+        const property = properties.find((item) => item.id === card?.dataset.propertyId);
         if (!property) return;
         const maximum = Number(property.totalRooms) || Number(property.rooms) || Number.MAX_SAFE_INTEGER;
         const previousCount = Number(property.roomsLeft) || 0;
@@ -279,6 +381,7 @@
 
   function renderBookings() {
     const list = document.querySelector('#owner-booking-list');
+    if (!list) return;
     const rows = bookingFilter === 'baru' ? getNewBookings() : bookings.filter(isActiveBooking);
     if (rows.length === 0) {
       list.innerHTML = `<div class="owner-empty-state">${bookingFilter === 'baru' ? 'Belum ada pengajuan baru.' : 'Belum ada penghuni aktif.'}</div>`;
@@ -316,7 +419,7 @@
 
     list.querySelectorAll('[data-accept-booking]').forEach((button) => {
       button.addEventListener('click', () => {
-        const booking = bookings.find((item) => String(item.id) === button.closest('[data-booking-id]').dataset.bookingId);
+        const booking = bookings.find((item) => String(item.id) === button.closest('[data-booking-id]')?.dataset.bookingId);
         if (!booking) return;
         booking.accepted = true;
         booking.acceptedAt = new Date().toISOString();
@@ -334,7 +437,7 @@
 
     list.querySelectorAll('[data-confirm-payment]').forEach((button) => {
       button.addEventListener('click', () => {
-        const booking = bookings.find((item) => String(item.id) === button.closest('[data-booking-id]').dataset.bookingId);
+        const booking = bookings.find((item) => String(item.id) === button.closest('[data-booking-id]')?.dataset.bookingId);
         if (!booking) return;
         booking.paid = true;
         booking.paymentStatus = 'Lunas';
@@ -361,19 +464,33 @@
   function renderChat() {
     const threadList = document.querySelector('#owner-chat-list');
     const room = document.querySelector('#owner-chat-room');
+    const layout = document.querySelector('.owner-chat-layout');
+    if (!threadList || !room) return;
+
     const threads = Object.entries(chats).filter(([, messages]) => Array.isArray(messages) && messages.length > 0);
     if (threads.length === 0) {
       threadList.innerHTML = '<div class="owner-chat-empty">Belum ada obrolan.<br>Pesan calon penghuni akan muncul di sini.</div>';
       activeChatKosId = '';
-      room.innerHTML = '<div class="owner-chat-placeholder"><span aria-hidden="true">▤</span><strong>Pilih obrolan calon penghuni</strong><small>Percakapan dari pencari kos akan muncul di sini.</small></div>';
-      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
+      room.innerHTML = `
+        <div class="owner-chat-placeholder">
+          <span class="owner-chat-placeholder-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <strong>Pilih obrolan calon penghuni</strong>
+          <small>Percakapan dari pencari kos akan muncul di sini.</small>
+        </div>
+      `;
+      layout?.classList.remove('is-room-open');
       return;
     }
+
     if (!threads.some(([kosId]) => kosId === activeChatKosId)) activeChatKosId = '';
     threadList.innerHTML = threads.map(([kosId, messages]) => {
       const lastMessage = messages[messages.length - 1] || {};
       const booking = bookings.find((item) => item.kosId === kosId);
-      const firstCustomerMessage = messages.find((message) => message.sender === 'user' && message.senderName);
+      const firstCustomerMessage = messages.find((message) => message?.sender === 'user' && message.senderName);
       const label = firstCustomerMessage?.senderName || booking?.tenantName || booking?.userName || 'Calon penghuni';
       const preview = lastMessage.type === 'kos_card' ? lastMessage.text || 'Menanyakan detail kos' : lastMessage.text || 'Pesan baru';
       return `
@@ -383,27 +500,40 @@
         </button>
       `;
     }).join('');
+
     threadList.querySelectorAll('[data-chat-kos]').forEach((button) => {
       button.addEventListener('click', () => {
         activeChatKosId = button.dataset.chatKos;
-        document.querySelector('.owner-chat-layout').classList.add('is-room-open');
+        layout?.classList.add('is-room-open');
         renderChat();
       });
     });
 
     const selected = threads.find(([kosId]) => kosId === activeChatKosId);
     if (!selected) {
-      room.innerHTML = '<div class="owner-chat-placeholder"><span aria-hidden="true">▤</span><strong>Pilih obrolan calon penghuni</strong><small>Klik salah satu percakapan di sebelah kiri untuk melihat isi pesan.</small></div>';
-      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
+      room.innerHTML = `
+        <div class="owner-chat-placeholder">
+          <span class="owner-chat-placeholder-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <strong>Pilih obrolan calon penghuni</strong>
+          <small>Klik salah satu percakapan di sebelah kiri untuk melihat isi pesan.</small>
+        </div>
+      `;
+      layout?.classList.remove('is-room-open');
       return;
     }
+
     const [kosId, messages] = selected;
     const booking = bookings.find((item) => item.kosId === kosId);
     const property = properties.find((item) => item.id === kosId);
-    const openingCard = messages.find((message) => message.type === 'kos_card' && message.kos);
+    const openingCard = messages.find((message) => message?.type === 'kos_card' && message.kos);
     const kosName = openingCard?.kos?.name || booking?.kosName || property?.name || 'Kos';
-    const firstCustomerMessage = messages.find((message) => message.sender === 'user' && message.senderName);
+    const firstCustomerMessage = messages.find((message) => message?.sender === 'user' && message.senderName);
     const tenantName = firstCustomerMessage?.senderName || booking?.tenantName || booking?.userName || 'Calon penghuni';
+
     room.innerHTML = `
       <div class="owner-chat-room-head">
         <button class="owner-chat-back" type="button" aria-label="Kembali ke daftar obrolan">←</button>
@@ -419,23 +549,25 @@
       </div>
       <form class="owner-chat-form" id="owner-chat-form"><input name="message" type="text" placeholder="Tulis balasan..." autocomplete="off" required><button type="submit" aria-label="Kirim balasan">➤</button></form>
     `;
+
     const messagesBox = room.querySelector('#owner-chat-messages');
-    messagesBox.scrollTop = messagesBox.scrollHeight;
-    room.querySelector('.owner-chat-back').addEventListener('click', () => {
+    if (messagesBox) messagesBox.scrollTop = messagesBox.scrollHeight;
+    room.querySelector('.owner-chat-back')?.addEventListener('click', () => {
       activeChatKosId = '';
-      document.querySelector('.owner-chat-layout').classList.remove('is-room-open');
+      layout?.classList.remove('is-room-open');
       renderChat();
     });
     room.querySelectorAll('[data-owner-quick]').forEach((button) => {
       button.addEventListener('click', () => sendOwnerMessage(button.dataset.ownerQuick));
     });
-    room.querySelector('#owner-chat-form').addEventListener('submit', (event) => {
+    room.querySelector('#owner-chat-form')?.addEventListener('submit', (event) => {
       event.preventDefault();
       sendOwnerMessage(new FormData(event.currentTarget).get('message'));
     });
   }
 
   function renderOwnerMessage(message) {
+    if (!message || typeof message !== 'object') return '';
     const ownerMessage = message.sender === 'owner';
     let content = escapeHtml(message.text || '');
     if (message.type === 'kos_card' && message.kos && typeof message.kos === 'object') {
@@ -485,58 +617,9 @@
     renderAll();
   });
 
-  function openKosDialog() {
-    document.querySelector('#owner-kos-feedback').hidden = true;
-    kosForm.reset();
-    if (typeof kosDialog.showModal === 'function') kosDialog.showModal();
-    else kosDialog.setAttribute('open', '');
-  }
-
-  function closeKosDialog() {
-    if (typeof kosDialog.close === 'function') kosDialog.close();
-    else kosDialog.removeAttribute('open');
-  }
-
-  function saveNewProperty(event) {
+  document.querySelector('#owner-payment-form')?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const formData = new FormData(kosForm);
-    const name = String(formData.get('name') || '').trim();
-    const address = String(formData.get('address') || '').trim();
-    const price = Number(formData.get('price'));
-    const totalRooms = Number(formData.get('rooms'));
-    if (!name || !address || !Number.isFinite(price) || price <= 0 || !Number.isInteger(totalRooms) || totalRooms < 1) {
-      const feedback = document.querySelector('#owner-kos-feedback');
-      feedback.textContent = 'Periksa lagi nama, alamat, harga, dan jumlah kamarnya.';
-      feedback.hidden = false;
-      return;
-    }
-    const property = {
-      id: `kos-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name,
-      type: String(formData.get('type') || 'Campur'),
-      address,
-      location: address,
-      price,
-      totalRooms,
-      roomsLeft: totalRooms,
-      amenities: String(formData.get('amenities') || '').split(',').map((item) => item.trim()).filter(Boolean),
-      ownerEmail: user.email || '',
-      createdAt: new Date().toISOString()
-    };
-    properties.unshift(property);
-    if (writeStored(KOS_KEY, properties)) {
-      closeKosDialog();
-      renderAll();
-      showPanel('kos');
-      showToast('Kos baru berhasil ditambahkan.');
-    } else {
-      properties.shift();
-    }
-  }
-
-  function savePaymentDetails(event) {
-    event.preventDefault();
-    const paymentDetails = document.querySelector('#owner-payment-details').value.trim();
+    const paymentDetails = document.querySelector('#owner-payment-details')?.value.trim() || '';
     const ok = writeStored(`${PROFILE_KEY}${user.email || 'default'}`, {
       ownerEmail: user.email || '',
       paymentDetails,
@@ -544,43 +627,14 @@
     });
     if (ok) {
       const feedback = document.querySelector('#owner-payment-feedback');
-      feedback.textContent = 'Data rekening berhasil disimpan di browser ini.';
-      feedback.hidden = false;
+      if (feedback) {
+        feedback.textContent = 'Data rekening berhasil disimpan di browser ini.';
+        feedback.hidden = false;
+      }
       showToast('Data pembayaran sudah disimpan.');
     }
-  }
-
-  document.querySelectorAll('[data-owner-tab]').forEach((button) => {
-    button.addEventListener('click', () => showPanel(button.dataset.ownerTab));
-  });
-  document.querySelectorAll('[data-open-kos-form]').forEach((button) => button.addEventListener('click', openKosDialog));
-  document.querySelector('#owner-close-kos-dialog').addEventListener('click', closeKosDialog);
-  document.querySelector('#owner-cancel-kos-dialog').addEventListener('click', closeKosDialog);
-  kosForm.addEventListener('submit', saveNewProperty);
-  document.querySelector('#owner-payment-form').addEventListener('submit', savePaymentDetails);
-  document.querySelectorAll('[data-owner-logout]').forEach((button) => {
-    button.addEventListener('click', () => {
-      try {
-        localStorage.removeItem(USER_KEY);
-        window.location.href = 'index.html';
-      } catch (_) {
-        showToast('Tidak bisa keluar. Coba muat ulang halaman.');
-      }
-    });
-  });
-  document.querySelectorAll('[data-booking-filter]').forEach((button) => {
-    button.addEventListener('click', () => {
-      bookingFilter = button.dataset.bookingFilter;
-      document.querySelectorAll('[data-booking-filter]').forEach((tab) => {
-        const selected = tab === button;
-        tab.classList.toggle('is-active', selected);
-        tab.setAttribute('aria-selected', String(selected));
-      });
-      renderBookings();
-    });
   });
 
-  const sidebarToggle = document.querySelector('#owner-sidebar-toggle');
   try {
     const savedCollapsed = localStorage.getItem(COLLAPSED_KEY);
     if (savedCollapsed === null) {
@@ -589,32 +643,13 @@
     }
     document.body.classList.toggle('owner-sidebar-collapsed', localStorage.getItem(COLLAPSED_KEY) === 'true');
   } catch (_) {}
-  sidebarToggle.addEventListener('click', () => {
-    const collapsed = document.body.classList.toggle('owner-sidebar-collapsed');
-    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-    sidebarToggle.setAttribute('aria-label', collapsed ? 'Buka menu' : 'Ciutkan menu');
-    try {
-      localStorage.setItem(COLLAPSED_KEY, String(collapsed));
-      localStorage.setItem(LEGACY_COLLAPSED_KEY, String(collapsed));
-    } catch (_) {}
-  });
-  document.querySelectorAll('#owner-sidebar-logo, #owner-mobile-logo').forEach((logo) => {
-    logo.addEventListener('click', (event) => {
-      event.preventDefault();
-      if (window.innerWidth >= 1024 && document.body.classList.contains('owner-sidebar-collapsed')) {
-        document.body.classList.remove('owner-sidebar-collapsed');
-        sidebarToggle.setAttribute('aria-expanded', 'true');
-        try {
-          localStorage.setItem(COLLAPSED_KEY, 'false');
-          localStorage.setItem(LEGACY_COLLAPSED_KEY, 'false');
-        } catch (_) {}
-      } else {
-        showPanel('ringkasan');
-      }
-    });
-  });
 
   renderIdentity();
   renderAll();
-  showPanel('ringkasan');
+  const requestedTab = new URLSearchParams(window.location.search).get('tab');
+  showPanel(requestedTab || 'ringkasan');
+  if (new URLSearchParams(window.location.search).get('added') === '1') {
+    showToast('Kos baru berhasil ditambahkan.');
+    window.history.replaceState(null, '', 'owner.html?tab=kos');
+  }
 })();

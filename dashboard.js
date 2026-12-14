@@ -263,7 +263,6 @@
         localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
         localStorage.setItem(CHATS_USER_KEY, currentUser.email);
       }
-
     } catch (_) {}
   }
 
@@ -1460,10 +1459,20 @@
 
       if (sidebarAuthArea) {
         sidebarAuthArea.innerHTML = `
-          <button class="sidebar-auth-btn" type="button" id="sidebar-account-btn">
-            <span class="sidebar-user-avatar" aria-hidden="true"></span>
-            <span class="sidebar-label" id="sidebar-account-name"></span>
-          </button>
+          <div class="sidebar-user-row">
+            <button class="sidebar-user-trigger" type="button" id="sidebar-account-btn" title="Akun">
+              <span class="sidebar-user-avatar" aria-hidden="true"></span>
+              <span class="sidebar-user-meta">
+                <strong id="sidebar-account-name"></strong>
+                <small>Pencari Kos</small>
+              </span>
+            </button>
+            <button class="sidebar-logout-icon" type="button" id="sidebar-logout-btn" aria-label="Keluar dari akun" title="Keluar">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
         `;
         const sidebarAvatar = sidebarAuthArea.querySelector('.sidebar-user-avatar');
         const sidebarName = sidebarAuthArea.querySelector('#sidebar-account-name');
@@ -1471,6 +1480,7 @@
         sidebarName.textContent = currentUser.name || 'Pengguna PintuKos';
         sidebarAuthArea.querySelector('#sidebar-account-btn').title = currentUser.name || 'Akun';
         document.querySelector('#sidebar-account-btn').addEventListener('click', () => switchTab('akun'));
+        document.querySelector('#sidebar-logout-btn').addEventListener('click', logoutUser);
       }
     } else {
       document.body.classList.remove('is-logged-in');

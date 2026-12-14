@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0A192F">
+  <meta name="theme-color" content="#0B245B">
   <meta name="description" content="Dashboard Pencari Kos PintuKos — Cari kos siap huni, simpan wishlist, chat pemilik, kelola sewa, dan akun.">
   <title>PintuKos — Cari Kos Pilihanmu</title>
   <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
@@ -16,16 +16,18 @@
   <aside class="dash-sidebar" id="dash-sidebar" aria-label="Navigasi Sidebar Desktop">
     <div class="sidebar-top">
       <a class="sidebar-brand" id="sidebar-brand-btn" href="index.html" aria-label="PintuKos" title="PintuKos">
-        <img class="sidebar-logo-full" src="assets/Logo PintuKos.png" alt="PintuKos" width="150" height="38">
-        <img class="sidebar-logo-icon" src="assets/PintuuKos_2.png" alt="Logo PintuKos" width="32" height="32">
+        <img class="sidebar-logo-full" src="assets/Logo PintuKos.png" alt="PintuKos" width="172" height="52">
+        <img class="sidebar-logo-icon" src="assets/PintuuKos_2.png" alt="" width="34" height="34">
       </a>
-      <button class="sidebar-toggle-btn" type="button" id="sidebar-toggle-btn" aria-label="Ciutkan sidebar" aria-expanded="true" title="Tutup Sidebar">
+      <button class="sidebar-toggle-btn" type="button" id="sidebar-toggle-btn" aria-label="Ciutkan menu" aria-expanded="true" title="Ciutkan menu">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="3.5" y="4" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/>
           <path d="M9 4.5v15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
       </button>
     </div>
+
+    <p class="sidebar-caption">MENU PENCARI KOS</p>
 
     <nav class="sidebar-nav" aria-label="Menu Utama">
       <button class="sidebar-link is-active" type="button" data-tab-trigger="beranda" title="Beranda">
@@ -77,10 +79,10 @@
   </aside>
 
   <!-- TOP BAR MOBILE (<1024px) -->
-  <header class="site-header dash-header is-scrolled">
-    <div class="nav-shell dash-nav-shell">
-      <a class="brand dash-brand" href="index.html" aria-label="PintuKos, kembali ke halaman utama">
-        <img src="assets/Logo PintuKos.png" alt="Logo PintuKos" width="144" height="44">
+  <header class="dash-header">
+    <div class="dash-nav-shell">
+      <a class="dash-brand" href="index.html" aria-label="PintuKos, kembali ke halaman utama">
+        <img src="assets/Logo PintuKos.png" alt="Logo PintuKos" width="172" height="52">
       </a>
 
       <div class="dash-header-right" id="dash-auth-area">
@@ -159,8 +161,8 @@
       </div>
 
       <div class="empty-state-card chat-empty-state" id="chat-empty-state">
-      <p>Belum ada obrolan</p>
-      <button class="btn-navy" type="button" data-tab-trigger="beranda">Cari Kos</button>
+        <p>Belum ada obrolan</p>
+        <button class="btn-navy" type="button" data-tab-trigger="beranda">Cari Kos</button>
       </div>
 
       <div class="chat-shell" id="chat-shell" hidden>
@@ -279,14 +281,14 @@
           <button class="akun-menu-item" type="button" id="menu-edit-profile">
             <span class="akun-menu-left">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <span>Edit Profil &amp; Data Diri</span>
+              <span>Edit Profil & Data Diri</span>
             </span>
             <svg class="akun-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.5 5 5.5-5 5.5"/></svg>
           </button>
           <button class="akun-menu-item" type="button" id="menu-invoice-history">
             <span class="akun-menu-left">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 2 2 3-2 3 2 2-2 3 2V8l-6-6Z"/><path d="M8 10h8M8 14h5"/></svg>
-              <span>Riwayat Pembayaran &amp; Invoice</span>
+              <span>Riwayat Pembayaran & Invoice</span>
             </span>
             <svg class="akun-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.5 5 5.5-5 5.5"/></svg>
           </button>
@@ -326,47 +328,47 @@
     </section>
   </main>
 
-  <!-- MOBILE BOTTOM NAVBAR (<1024px) -->
+  <!-- MOBILE FLOATING FROSTED GLASS BOTTOM NAVBAR (<1024px) -->
   <nav class="bottom-nav" aria-label="Navigasi Bawah Mobile">
     <button class="bottom-nav-btn is-active" type="button" data-tab-trigger="beranda">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5Z"/>
       </svg>
-      <span>Beranda</span>
+      <small>Beranda</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab-trigger="wishlist">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M12 20.5s-7.5-4.7-9.5-9.2C.9 7.7 3.2 4 6.8 4c2 0 3.8 1 5.2 2.7C13.4 5 15.2 4 17.2 4c3.6 0 5.9 3.7 4.3 7.3-2 4.5-9.5 9.2-9.5 9.2Z"/>
       </svg>
-      <span>Wishlist</span>
+      <small>Wishlist</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab-trigger="chat">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.2-1L3 21l1.5-5.3A8.5 8.5 0 1 1 21 12Z"/>
         <path d="M8 12h8M8 9h5" stroke-linecap="round"/>
       </svg>
-      <span>Chat</span>
+      <small>Chat</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab-trigger="sewa">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="4" y="3" width="16" height="18" rx="2"/>
         <path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/>
       </svg>
-      <span>Sewa</span>
+      <small>Sewa</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-tab-trigger="akun">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
         <circle cx="12" cy="7" r="4"/>
       </svg>
-      <span>Akun</span>
+      <small>Akun</small>
     </button>
   </nav>
 
   <dialog class="profile-edit-dialog" id="profile-edit-dialog" aria-labelledby="profile-edit-title">
     <button class="dialog-close profile-edit-close" type="button" id="profile-edit-close" aria-label="Tutup edit profil">×</button>
     <div class="profile-edit-heading">
-      <h2 id="profile-edit-title">Edit Profil &amp; Data Diri</h2>
+      <h2 id="profile-edit-title">Edit Profil & Data Diri</h2>
       <p>Perbarui nama dan foto profil akun Anda.</p>
     </div>
     <form id="profile-edit-form">
