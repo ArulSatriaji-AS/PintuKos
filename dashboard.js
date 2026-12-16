@@ -1,3 +1,5 @@
+import { validateChatMessage } from './chat-validation.js';
+
 (() => {
   'use strict';
 
@@ -896,14 +898,23 @@
     const clean = text.trim();
     if (!clean) return;
 
+    const validation = validateChatMessage(clean);
+    const warning = document.querySelector('#chat-policy-warning');
+    if (!validation.valid) {
+      warning.textContent = validation.message;
+      warning.hidden = false;
+      return false;
+    }
+    warning.hidden = true;
+
     if (!currentUser) {
       pendingDashAction = { type: 'chat-message', text: clean };
       openAuthModal('login', 'Pencari Kos');
-      return;
+      return true;
     }
 
     const kos = KOS_DATA.find((k) => k.id === activeChatKosId);
-    if (!kos) return;
+    if (!kos) return false;
     if (!chats[kos.id]) chats[kos.id] = [];
 
     const userMsg = { sender: 'user', text: clean, time: getTimeNow() };
@@ -937,14 +948,17 @@
       saveLocalAll();
       if (!panels.chat.hidden) renderChatRoom();
     }, 550);
+    return true;
   }
 
+  const chatInput = document.querySelector('#chat-input');
+  chatInput.addEventListener('input', () => {
+    document.querySelector('#chat-policy-warning').hidden = true;
+  });
   document.querySelector('#chat-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const input = document.querySelector('#chat-input');
-    const text = input.value;
-    input.value = '';
-    sendChatMessage(text);
+    const text = chatInput.value;
+    if (sendChatMessage(text)) chatInput.value = '';
   });
 
   document.querySelectorAll('#chat-quick-replies button').forEach((btn) => {

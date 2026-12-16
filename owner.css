@@ -686,6 +686,28 @@
   flex-direction: column;
 }
 
+.owner-chat-policy-banner,
+.owner-chat-policy-warning {
+  margin: 12px 13px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(11, 36, 91, 0.12);
+  border-radius: 11px;
+  color: var(--owner-navy);
+  background: #EEF3FA;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.owner-chat-policy-warning {
+  border-color: #F2C98C;
+  color: #7A4B08;
+  background: #FFF7E8;
+}
+
+.owner-chat-policy-warning[hidden] {
+  display: none;
+}
+
 .owner-chat-room-head {
   padding: 14px 17px;
   border-bottom: 1px solid var(--owner-line);

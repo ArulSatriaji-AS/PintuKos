@@ -23,7 +23,12 @@
 
   const activeEmail = String(user.email || '').toLowerCase();
   if (!users.some((account) => String(account.email || '').toLowerCase() === activeEmail)) {
-    users.push({ name: user.name || 'Admin PintuKos', email: activeEmail, role: 'Admin', provider: user.provider || 'local' });
+    users.push({
+      name: user.name || 'Admin PintuKos',
+      email: activeEmail,
+      role: 'Admin',
+      provider: user.provider || 'local'
+    });
     writeJson(USERS_KEY, users);
   }
 
@@ -48,7 +53,9 @@
   function readArray(key) {
     try {
       const value = JSON.parse(localStorage.getItem(key) || '[]');
-      return Array.isArray(value) ? value : [];
+      return Array.isArray(value)
+        ? value.filter((item) => item && typeof item === 'object')
+        : [];
     } catch (_) {
       return [];
     }
@@ -75,12 +82,17 @@
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({
-      '&': '&', '<': '<', '>': '>', '"': '"', "'": '''
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
     })[char]);
   }
 
   function showToast(message) {
     const toast = document.querySelector('#admin-toast');
+    if (!toast) return;
     toast.textContent = message;
     toast.hidden = false;
     window.clearTimeout(toastTimer);
@@ -122,7 +134,8 @@
     document.querySelector('#admin-stat-bookings').textContent = bookings.length;
     const pending = kosList.filter((kos) => !isApproved(kos));
     const list = document.querySelector('#admin-pending-list');
-    list.innerHTML = pending.length ? pending.map((kos) => kosCard(kos, true)).join('')
+    list.innerHTML = pending.length
+      ? pending.map((kos) => kosCard(kos, true)).join('')
       : '<div class="admin-empty">Tidak ada kos yang menunggu verifikasi.</div>';
   }
 
@@ -180,14 +193,14 @@
   }
 
   function updateChatBadge() {
-    const threads = Object.values(adminChats);
-    const unreadTotal = threads.reduce((sum, item) => sum + (Number(item?.unreadByAdmin) || 0), 0);
+    const threads = Object.values(adminChats).filter((item) => item && typeof item === 'object');
+    const unreadTotal = threads.reduce((sum, item) => sum + (Number(item.unreadByAdmin) || 0), 0);
     const badgeEl = document.querySelector('#admin-chat-badge');
     if (badgeEl) badgeEl.textContent = String(unreadTotal || threads.length);
   }
 
   function renderChatList() {
-    const threads = Object.values(adminChats);
+    const threads = Object.values(adminChats).filter((item) => item && typeof item === 'object');
     document.querySelector('#admin-chat-total').textContent = `${threads.length} obrolan`;
     updateChatBadge();
 
@@ -325,6 +338,8 @@
   function renderIdentity() {
     const name = user.name || 'Admin PintuKos';
     const initial = name.trim().charAt(0).toUpperCase() || 'A';
+    const mobileAvatar = document.querySelector('#admin-mobile-avatar');
+    if (mobileAvatar) mobileAvatar.textContent = initial;
     document.querySelector('#admin-sidebar-name').textContent = name;
     document.querySelector('#admin-sidebar-initial').textContent = initial;
     document.querySelector('#admin-profile-name').textContent = name;
@@ -334,7 +349,9 @@
 
   function showPanel(tab) {
     const target = Object.prototype.hasOwnProperty.call(titles, tab) ? tab : 'ringkasan';
-    document.querySelectorAll('[data-admin-panel]').forEach((panel) => { panel.hidden = panel.dataset.adminPanel !== target; });
+    document.querySelectorAll('[data-admin-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.adminPanel !== target;
+    });
     document.querySelectorAll('[data-admin-tab]').forEach((button) => {
       const active = button.dataset.adminTab === target;
       button.classList.toggle('is-active', active);
@@ -361,6 +378,15 @@
     renderBookings();
   }
 
+  function logoutAdmin() {
+    try {
+      localStorage.removeItem(USER_KEY);
+      window.location.href = 'index.html';
+    } catch (_) {
+      showToast('Tidak bisa keluar. Coba muat ulang halaman.');
+    }
+  }
+
   function handleKosAction(event) {
     const card = event.target.closest('[data-kos-id]');
     if (!card) return;
@@ -382,12 +408,20 @@
     }
   }
 
+  // Binding langsung pada setiap tombol tab di Sidebar Desktop & Bottom Navbar HP
   document.querySelectorAll('[data-admin-tab]').forEach((button) => {
-    button.addEventListener('click', () => {
-      if (button.dataset.adminTab === 'chat') activeChatEmail = null;
-      showPanel(button.dataset.adminTab);
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      const targetTab = button.dataset.adminTab;
+      if (targetTab === 'chat') activeChatEmail = null;
+      showPanel(targetTab);
     });
   });
+
+  document.querySelector('#admin-mobile-avatar')?.addEventListener('click', () => showPanel('akun'));
+  document.querySelector('#admin-sidebar-account')?.addEventListener('click', () => showPanel('akun'));
+  document.querySelector('#admin-sidebar-logout')?.addEventListener('click', logoutAdmin);
+  document.querySelector('#admin-logout')?.addEventListener('click', logoutAdmin);
 
   document.querySelector('#admin-kos-filter').addEventListener('change', renderKos);
   document.querySelector('#admin-user-filter').addEventListener('change', renderUsers);
@@ -486,16 +520,7 @@
     try { localStorage.setItem(COLLAPSED_KEY, 'false'); } catch (_) {}
   });
 
-  document.querySelector('#admin-logout').addEventListener('click', () => {
-    try {
-      localStorage.removeItem(USER_KEY);
-      window.location.href = 'index.html';
-    } catch (_) {
-      showToast('Tidak bisa keluar. Coba muat ulang halaman.');
-    }
-  });
-
-  // Sinkronkan real-time jika ada pesan baru masuk dari tab Pencari Kos / Pemilik Kos
+  // Sinkronkan real-time jika ada perubahan data dari tab lain
   window.addEventListener('storage', (event) => {
     if ([USERS_KEY, KOS_KEY, BOOKINGS_KEY, ADMIN_CHATS_KEY].includes(event.key)) {
       refresh();

@@ -1,3 +1,5 @@
+import { validateChatMessage } from './chat-validation.js';
+
 (() => {
   'use strict';
 
@@ -535,6 +537,7 @@
     const tenantName = firstCustomerMessage?.senderName || booking?.tenantName || booking?.userName || 'Calon penghuni';
 
     room.innerHTML = `
+      <div class="owner-chat-policy-banner" role="note">Demi keamanan transaksi, dilarang membagikan nomor WA/kontak atau menawar harga di chat. Seluruh booking wajib dilakukan melalui sistem PintuKos.</div>
       <div class="owner-chat-room-head">
         <button class="owner-chat-back" type="button" aria-label="Kembali ke daftar obrolan">←</button>
         <div><strong>${escapeHtml(tenantName)}</strong><small>${escapeHtml(kosName)}</small></div>
@@ -547,6 +550,7 @@
         <button type="button" data-owner-quick="Boleh, silakan kabari jadwal survei yang cocok ya.">Boleh survei</button>
         <button type="button" data-owner-quick="Terima kasih, kalau ada yang ingin ditanyakan silakan chat lagi ya.">Terima kasih</button>
       </div>
+      <div class="owner-chat-policy-warning" id="owner-chat-policy-warning" role="alert" aria-live="assertive" hidden></div>
       <form class="owner-chat-form" id="owner-chat-form"><input name="message" type="text" placeholder="Tulis balasan..." autocomplete="off" required><button type="submit" aria-label="Kirim balasan">➤</button></form>
     `;
 
@@ -560,9 +564,16 @@
     room.querySelectorAll('[data-owner-quick]').forEach((button) => {
       button.addEventListener('click', () => sendOwnerMessage(button.dataset.ownerQuick));
     });
-    room.querySelector('#owner-chat-form')?.addEventListener('submit', (event) => {
+    const chatForm = room.querySelector('#owner-chat-form');
+    const chatInput = chatForm?.querySelector('input[name="message"]');
+    chatInput?.addEventListener('input', () => {
+      const warning = room.querySelector('#owner-chat-policy-warning');
+      warning.hidden = true;
+    });
+    chatForm?.addEventListener('submit', (event) => {
       event.preventDefault();
-      sendOwnerMessage(new FormData(event.currentTarget).get('message'));
+      const input = event.currentTarget.querySelector('input[name="message"]');
+      if (sendOwnerMessage(input.value)) input.value = '';
     });
   }
 
@@ -593,14 +604,26 @@
 
   function sendOwnerMessage(value) {
     const text = String(value || '').trim();
-    if (!text || !activeChatKosId) return;
+    if (!text || !activeChatKosId) return false;
+    const validation = validateChatMessage(text);
+    const warning = document.querySelector('#owner-chat-policy-warning');
+    if (!validation.valid) {
+      warning.textContent = validation.message;
+      warning.hidden = false;
+      return false;
+    }
+    warning.hidden = true;
     if (!Array.isArray(chats[activeChatKosId])) chats[activeChatKosId] = [];
     chats[activeChatKosId].push({
       sender: 'owner',
       text,
       time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')
     });
-    if (writeStored(CHATS_KEY, chats)) renderChat();
+    if (writeStored(CHATS_KEY, chats)) {
+      renderChat();
+      return true;
+    }
+    return false;
   }
 
   function renderAll() {

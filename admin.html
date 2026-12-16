@@ -7,62 +7,72 @@
   <meta name="description" content="Dashboard Admin PintuKos.">
   <title>Admin — PintuKos</title>
   <link rel="icon" href="assets/PintuuKos_2.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="dashboard.css">
-  <link rel="stylesheet" href="admin.css">
-  <script src="admin.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="dashboard.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
+  <script src="admin.js?v=4" defer></script>
 </head>
 <body class="dashboard-body admin-body">
-  <header class="admin-mobile-header">
-    <a href="index.html" aria-label="PintuKos"><img src="assets/Logo PintuKos.png" alt="PintuKos"></a>
-    <span class="admin-mobile-badge">ADMIN</span>
+  <!-- TOP BAR MOBILE (<1024px) — FROSTED GLASS -->
+  <header class="dash-header admin-mobile-header">
+    <div class="dash-nav-shell">
+      <a class="dash-brand" href="index.html" aria-label="PintuKos, kembali ke halaman utama">
+        <img src="assets/Logo PintuKos.png" alt="Logo PintuKos" width="172" height="52">
+      </a>
+      <div class="dash-header-right">
+        <button class="header-avatar-btn" type="button" id="admin-mobile-avatar" aria-label="Buka Akun Admin" title="Akun Admin">A</button>
+      </div>
+    </div>
   </header>
 
+  <!-- DESKTOP LEFT VERTICAL SIDEBAR (>=1024px) -->
   <aside class="dash-sidebar" aria-label="Navigasi Admin">
     <div class="sidebar-top">
-      <a class="sidebar-brand" id="admin-sidebar-brand" href="#" aria-label="PintuKos" title="PintuKos">
-        <img class="sidebar-logo-full" src="assets/Logo PintuKos.png" alt="PintuKos" width="150" height="38">
-        <img class="sidebar-logo-icon" src="assets/PintuuKos_2.png" alt="Buka Sidebar" width="32" height="32">
+      <a class="sidebar-brand" id="admin-sidebar-brand" href="index.html" aria-label="PintuKos" title="PintuKos">
+        <img class="sidebar-logo-full" src="assets/Logo PintuKos.png" alt="PintuKos" width="172" height="52">
+        <img class="sidebar-logo-icon" src="assets/PintuuKos_2.png" alt="Buka Sidebar" width="34" height="34">
       </a>
       <button class="sidebar-toggle-btn" id="admin-sidebar-toggle" type="button" aria-label="Ciutkan sidebar" aria-expanded="true" title="Ciutkan sidebar">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="3.5" y="4" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M9 4.5v15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="3.5" y="4" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M9 4.5v15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
       </button>
     </div>
 
+    <p class="sidebar-caption">MENU ADMIN</p>
+
     <nav class="sidebar-nav" aria-label="Menu utama">
       <button class="sidebar-link is-active" type="button" data-admin-tab="ringkasan" title="Ringkasan">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z"/>
         </svg>
         <span class="sidebar-label">Ringkasan</span>
       </button>
 
       <button class="sidebar-link" type="button" data-admin-tab="kos" title="Kelola Kos">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="3.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
-          <rect x="13.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
-          <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
-          <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+          <rect x="3.5" y="4" width="7" height="7" rx="1.5"/>
+          <rect x="13.5" y="4" width="7" height="7" rx="1.5"/>
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
         </svg>
         <span class="sidebar-label">Kelola Kos</span>
       </button>
 
       <button class="sidebar-link" type="button" data-admin-tab="pengguna" title="Pengguna">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M3.5 19c0-2.9 2.5-5 5.5-5s5.5 2.1 5.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          <circle cx="16.8" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.7"/>
-          <path d="M16.5 14.5c2.2 0 4 1.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="9" cy="8.5" r="3.2"/>
+          <path d="M3.5 19c0-2.9 2.5-5 5.5-5s5.5 2.1 5.5 5"/>
+          <circle cx="16.8" cy="9.5" r="2.4"/>
+          <path d="M16.5 14.5c2.2 0 4 1.5 4 4"/>
         </svg>
         <span class="sidebar-label">Pengguna</span>
       </button>
 
       <button class="sidebar-link" type="button" data-admin-tab="chat" title="Chat Bantuan">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z"/>
         </svg>
         <span class="sidebar-label">Chat</span>
         <span class="sidebar-badge" id="admin-chat-badge">0</span>
@@ -70,24 +80,36 @@
 
       <button class="sidebar-link" type="button" data-admin-tab="transaksi" title="Transaksi">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <rect x="4.5" y="3.5" width="15" height="17" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/>
+          <path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5"/>
         </svg>
         <span class="sidebar-label">Transaksi</span>
       </button>
 
       <button class="sidebar-link" type="button" data-admin-tab="akun" title="Akun">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.8"/>
-          <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="8.5" r="3.5"/>
+          <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"/>
         </svg>
         <span class="sidebar-label">Akun</span>
       </button>
     </nav>
 
-    <div class="sidebar-footer" title="Admin PintuKos">
-      <span class="admin-sidebar-initial" id="admin-sidebar-initial">A</span>
-      <span class="admin-sidebar-name" id="admin-sidebar-name">Admin PintuKos</span>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-row">
+        <button class="sidebar-user-trigger" type="button" id="admin-sidebar-account" title="Akun Admin">
+          <span class="sidebar-user-avatar" id="admin-sidebar-initial" aria-hidden="true">A</span>
+          <span class="sidebar-user-meta">
+            <strong id="admin-sidebar-name">Admin PintuKos</strong>
+            <small>Administrator</small>
+          </span>
+        </button>
+        <button class="sidebar-logout-icon" type="button" id="admin-sidebar-logout" aria-label="Keluar dari akun" title="Keluar">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -202,10 +224,8 @@
         </div>
 
         <div class="admin-chat-shell" id="admin-chat-shell">
-          <!-- Kolom Kiri: Daftar Pengguna -->
           <div class="admin-chat-list" id="admin-chat-list"></div>
 
-          <!-- Kolom Kanan: Placeholder & Ruang Bubble Chat -->
           <div class="admin-chat-main">
             <div class="admin-chat-placeholder" id="admin-chat-placeholder">
               <div class="admin-chat-placeholder-icon" aria-hidden="true">
@@ -273,31 +293,31 @@
     </section>
   </main>
 
-  <!-- FLOATING BOTTOM NAVBAR HP -->
+  <!-- FLOATING FROSTED GLASS BOTTOM NAVBAR HP (<1024px) -->
   <nav class="bottom-nav admin-bottom-nav" aria-label="Menu bawah">
     <button class="bottom-nav-btn is-active" type="button" data-admin-tab="ringkasan">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span>Ringkasan</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z"/></svg>
+      <small>Ringkasan</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-admin-tab="kos">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
-      <span>Kos</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.5"/><rect x="13.5" y="4" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+      <small>Kos</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-admin-tab="pengguna">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c0-2.9 2.5-5 5.5-5s5.5 2.1 5.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>Pengguna</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c0-2.9 2.5-5 5.5-5s5.5 2.1 5.5 5"/></svg>
+      <small>Pengguna</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-admin-tab="chat">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span>Chat</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5 19.5V16A2.5 2.5 0 0 1 4.5 13.5v-7Z"/></svg>
+      <small>Chat</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-admin-tab="transaksi">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>Transaksi</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4.5"/></svg>
+      <small>Transaksi</small>
     </button>
     <button class="bottom-nav-btn" type="button" data-admin-tab="akun">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>Akun</span>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"/></svg>
+      <small>Akun</small>
     </button>
   </nav>
 

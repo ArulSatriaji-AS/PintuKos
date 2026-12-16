@@ -726,6 +726,24 @@ body.is-logged-in .auth-notice-card {
   flex-direction: column;
   gap: 10px;
 }
+.chat-policy-banner,
+.chat-policy-warning {
+  padding: 10px 12px;
+  border: 1px solid rgba(11, 36, 91, 0.12);
+  border-radius: 12px;
+  color: var(--deep-navy);
+  background: var(--royal-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.chat-policy-warning {
+  border-color: #F2C98C;
+  color: #7A4B08;
+  background: #FFF7E8;
+}
+.chat-policy-warning[hidden] {
+  display: none;
+}
 .chat-head-left {
   display: flex;
   align-items: center;

@@ -1,4 +1,5 @@
 import { getTursoClient, ensureDatabase } from './_turso.js';
+import { validateChatMessage } from '../chat-validation.js';
 
 function addMonthsToDate(dateValue, months) {
   const [year, month, day] = String(dateValue || '').split('-').map(Number);
@@ -166,6 +167,17 @@ export default async function handler(req, res) {
 
       if (action === 'send-chat') {
         const { kosId, userMessage, ownerReply } = body;
+        if (typeof userMessage?.text !== 'string' || !userMessage.text.trim()) {
+          return res.status(400).json({ ok: false, message: 'Pesan chat wajib diisi.' });
+        }
+        const validation = validateChatMessage(userMessage?.text);
+        if (!validation.valid) {
+          return res.status(422).json({
+            ok: false,
+            category: validation.category,
+            message: validation.message
+          });
+        }
         await db.execute({
           sql: 'INSERT INTO chat_messages (user_email, kos_id, sender, text, time_label) VALUES (?, ?, ?, ?, ?)',
           args: [email, kosId, 'user', userMessage.text, userMessage.time]
